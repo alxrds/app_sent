@@ -48,13 +48,8 @@ pareamento). Correção feita num dos dois apps **não** vai sozinha pro outro.
 
 - `flutter analyze` e `flutter test` limpos; `flutter build apk --debug`
   compila (Flutter do Windows em `C:\src\flutter`).
-- Conta de teste: `demo.sent.app.br` (dados fictícios). Código fixo de revisão da Apple: `ZYZB9DQ6` (Digitar código, empresa `demo.sent.app.br`; entra como admin@demo.sent.app.br). Gerar o código em
-  Meu perfil → Aplicativo no celular e usar **Digitar código** (empresa
-  `demo.sent.app.br`). O demo **ainda não tem** o código fixo de revisão das
-  lojas (`APP_REVISAO_CODIGO`/`APP_REVISAO_EMAIL` no `tenants/demo.env`) —
-  configurar antes de mandar pra revisão da Apple/Google.
-- iOS: compila no Mac mini, mesmo roteiro do `SETUP-MAC.md` do
-  `app_ecossistema`.
+- Conta de teste: `demo.sent.app.br` (dados fictícios). Código fixo de revisão da Apple: `ZYZB9DQ6` (Digitar código, empresa `demo.sent.app.br`; entra como `admin@demo.sent.app.br`).
+- iOS (Mac mini): **passagem 100% via Git (sem OneDrive)** — o Mac só clona os repositórios dos apps, então [`SETUP-MAC.md`](SETUP-MAC.md) é a passagem oficial entre Windows e Mac (ler `AGENTS.md` e a seção `## ➡️ AGORA` no topo do `SETUP-MAC.md` após `git pull`; registrar o que foi feito e dar `git push` ao terminar).
 
 ## Distribuição
 
@@ -69,6 +64,7 @@ pareamento). Correção feita num dos dois apps **não** vai sozinha pro outro.
   o app nos celulares** — manter backup. Não usar a chave do Ecossistema.
 - Versão 1.0.0 (03/10/2026) é a primeira; incrementar `version:` no
   `pubspec.yaml` a cada APK novo.
+- **1.0.15 (05/12/2026)**: agendamento de mensagens no chat (`lib/screens/agendadas_sheet.dart`) — botão `Agendar envio` em pílula ao lado de `Sugerir resposta`, texto e arquivos sem limite de dias, atalhos rápidos, opção de cancelar automaticamente se o cliente responder antes, faixa recolhida de 1 linha acima do compositor (Editar / Enviar agora / Cancelar) e ícone discreto de relógio na lista de conversas. Pronto para build Android/iOS (`SETUP-MAC.md`).
 - **1.0.14 (25/11/2026)**: "Selecionar texto" no menu de segurar a mensagem (copia só um trecho, como nome ou CPF). 1.0.13 em /root/backups/apps-2026-11-25/sent-1.0.13.apk.
 - **1.0.13 (25/11/2026)**: separador de dia como no WhatsApp (Hoje, Ontem, dia da semana, dd/mm/aaaa) e chip no topo da conversa ao rolar; editar/apagar mensagem (23/11). 1.0.12 em /root/backups/apps-2026-11-25/sent-1.0.12.apk.
 - **1.0.11 (20/11/2026)**: a semana mostra os horários bloqueados ("Bloquear horário" do sistema, `indisponiveis` do JSON) com cadeado; "Próximos 30 dias" também com os bloqueios desde 1.0.12 (pedido do usuário: melhor que dizer que não tem nada). 1.0.10 em /root/backups/apps-2026-11-20/sent-1.0.10.apk.

@@ -1,9 +1,18 @@
-# Sent no iOS — tarefas para o Claude do Mac
+# Sent no iOS — tarefas para qualquer IA no Mac
 
 O Sent é um produto separado do Ecossistema Jurídico (app do escritório). **Nada é
 compartilhado entre os dois**: repositório, projeto Firebase, chave APNs, app no App Store
 Connect, textos e capturas são próprios do Sent. Se algo daqui parecer igual ao
-`app_ecossistema`, é cópia — não aponte um para o outro.
+`app_ecossistema`, é cópia — não aponte um para o outro. Leia também o `AGENTS.md` e o `CLAUDE.md` desta pasta.
+
+## Passagem entre Windows e Mac (100% via Git, sem OneDrive)
+
+- O Mac **não usa OneDrive** e só clona os dois apps (`$HOME/dev/_apps/sent_app` e `$HOME/dev/_apps/ejur_app`).
+- **Este `SETUP-MAC.md` é a passagem oficial (`PASSAGEM.md`) entre Windows e Mac para este app.**
+- **Início da sessão no Mac:** rode `git pull` e siga a seção **`## ➡️ AGORA`** mais recente logo abaixo.
+- **Fim da sessão no Mac:** atualize o topo deste arquivo com o que foi feito/enviado (IPA, Transporter, App Store Connect ou pendência), faça `git commit` e **`git push`** para o Windows ficar sabendo no próximo `git pull`.
+- Sempre confira também o outro app (`$HOME/dev/_apps/ejur_app`, `git pull` + `SETUP-MAC.md`), porque melhorias saem nos dois juntos.
+- O teclado do Mac digita aspas erradas: sempre entregue comandos prontos para **copiar e colar**.
 
 Lições do app do escritório (não repetir):
 - **Só iPhone desde o primeiro build.** O 1.0.10 do escritório saiu com iPad e perdemos um
@@ -12,7 +21,35 @@ Lições do app do escritório (não repetir):
 - Push e permissões só valem se o `scripts/ipa.sh` gravar o `Runner.entitlements` no
   archive — sempre gerar pelo script, nunca pelo Xcode direto.
 
-## ➡️ AGORA (25/11, do Windows): IPA 1.0.14 (17) — substitui o 1.0.12 (15), que não foi enviado
+## ➡️ AGORA (05/12, do Windows): IPA 1.0.15 (18) — Agendamento de mensagens no chat
+
+> **Novidade pronta no backend (já no ar em produção no Sent e na UAU) e nos dois apps Flutter (`1.0.15+18`).** Substitui qualquer IPA anterior ainda não enviado (já inclui tudo da 1.0.14 e da aba Agendamentos abaixo).
+>
+> O que entrou na **1.0.15**:
+> - **Agendamento de mensagens no chat** (`lib/screens/agendadas_sheet.dart` + barra acima do compositor):
+>   - Botão **`Agendar envio`** em pílula ao lado de **`Sugerir resposta`** (mesma barra com rolagem horizontal, sem poluir a tela do celular).
+>   - Agenda texto e também arquivos (imagem, vídeo, áudio, PDF/documento), **sem limite de 14 dias**.
+>   - Atalhos rápidos (`+1 hora`, `Amanhã 09:00`, `Segunda 09:00`) + data e hora livres em português.
+>   - Opção **`Cancelar automaticamente se o cliente responder antes`** (desmarcada por padrão; se o cliente falar antes, o servidor cancela e registra nota interna).
+>   - Quando existe pendência na conversa, aparece uma **faixa recolhida de 1 linha** acima do compositor (toca para abrir a folha com **`Editar`**, **`Enviar agora`** e **`Cancelar`**).
+>   - Na lista de conversas, ícone discreto de relógio nas conversas com envio agendado.
+>
+> ```bash
+> cd "$HOME/dev/_apps/sent_app" && git pull && flutter pub get && flutter analyze && flutter test
+> grep -n "^version" pubspec.yaml   # 1.0.15+18
+> ./scripts/ipa.sh
+> ```
+>
+> **Teste no Simulador (`demo.sent.app.br`, código `ZYZB9DQ6` — nunca empresa real):**
+> 1. Abrir uma conversa no demo e conferir a barra acima da caixa de texto: pílula **`Sugerir resposta`** + **`Agendar envio`** sem estourar a largura da tela.
+> 2. Tocar em **`Agendar envio`** → testar agendar uma mensagem de texto para uma data futura (com a opção de cancelar se o cliente responder antes), conferir que a faixa de 1 linha aparece acima do compositor e o ícone de relógio aparece na lista de conversas.
+> 3. Tocar na faixa → testar **`Editar`** e depois **`Cancelar`** (para não deixar lixo pendente no demo).
+> 4. Conferir no IPA: `CFBundleShortVersionString` = **1.0.15**, `CFBundleVersion` = **18**, `aps-environment=production`, `UIDeviceFamily` só `1`.
+> 5. O Alexandre cria a versão **1.0.15** no App Store Connect e envia pelo Transporter.
+>    - **Novidades desta versão:** `"Agendamento de mensagens no WhatsApp direto na conversa (texto ou arquivo, sem limite de dias, com opção de cancelar automaticamente se o cliente responder antes), agendamentos no celular, datas na conversa como no WhatsApp, selecionar só um trecho da mensagem para copiar e edição/exclusão de mensagens enviadas."`
+> 6. **Ao terminar no Mac:** registre aqui o que foi feito/enviado, dê `git commit` e **`git push`**. Conferir também o **Ecossistema Jurídico 10.0.15 (20)** em `$HOME/dev/_apps/ejur_app` (`git pull` + `SETUP-MAC.md`).
+
+## (anterior — 25/11, do Windows): IPA 1.0.14 (17) — já incluído na 1.0.15 acima
 
 > O Alexandre vai fazer o build do iPhone hoje. O Android 1.0.14 já está na UAU Store. Vai junto tudo o que ainda não
 > foi para o iPhone: a **aba Agendamentos** (seção logo abaixo, a do 1.0.12, com o roteiro de teste), **editar, apagar
