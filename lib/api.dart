@@ -147,6 +147,63 @@ class EcoApi {
     return (dados['texto'] as String? ?? '').trim();
   }
 
+  List<MensagemAgendada> _lerAgendadas(Map<String, dynamic> dados) =>
+      (dados['agendadas'] as List? ?? []).whereType<Map>().map((m) => MensagemAgendada.deJson(m.cast<String, dynamic>())).toList();
+
+  Future<({List<MensagemAgendada> agendadas, String avisoJanela})> agendarMensagem(
+    int conversaId, {
+    String texto = '',
+    required String agendadoPara,
+    bool cancelarSeResponder = false,
+    String citaWaId = '',
+    List<int>? bytes,
+    String? nomeArquivo,
+  }) async {
+    if (bytes != null && nomeArquivo != null) {
+      final requisicao = http.MultipartRequest('POST', Uri.parse('$_base/sac/api/agendar/$conversaId'))
+        ..headers.addAll({...cabecalhosAutenticados, 'Accept': 'application/json'})
+        ..files.add(http.MultipartFile.fromBytes('arquivo', bytes, filename: nomeArquivo));
+      requisicao.fields['agendado_para'] = agendadoPara;
+      requisicao.fields['cancelar_se_responder'] = cancelarSeResponder ? '1' : '0';
+      if (texto.isNotEmpty) requisicao.fields['texto'] = texto;
+      if (citaWaId.isNotEmpty) requisicao.fields['cita_wa_id'] = citaWaId;
+      final resposta = await _executar(() async => http.Response.fromStream(await requisicao.send()), limite: const Duration(minutes: 2));
+      final dados = _decodificar(resposta);
+      return (agendadas: _lerAgendadas(dados), avisoJanela: '${dados['aviso_janela'] ?? ''}');
+    }
+    final dados = await _post('/sac/api/agendar/$conversaId', {
+      'texto': texto,
+      'agendado_para': agendadoPara,
+      'cancelar_se_responder': cancelarSeResponder ? '1' : '0',
+      if (citaWaId.isNotEmpty) 'cita_wa_id': citaWaId,
+    });
+    return (agendadas: _lerAgendadas(dados), avisoJanela: '${dados['aviso_janela'] ?? ''}');
+  }
+
+  Future<List<MensagemAgendada>> editarMensagemAgendada(
+    int id, {
+    required String texto,
+    required String agendadoPara,
+    required bool cancelarSeResponder,
+  }) async {
+    final dados = await _post('/sac/api/agendadas/editar/$id', {
+      'texto': texto,
+      'agendado_para': agendadoPara,
+      'cancelar_se_responder': cancelarSeResponder ? '1' : '0',
+    });
+    return _lerAgendadas(dados);
+  }
+
+  Future<List<MensagemAgendada>> cancelarMensagemAgendada(int id) async {
+    final dados = await _post('/sac/api/agendadas/cancelar/$id', {});
+    return _lerAgendadas(dados);
+  }
+
+  Future<List<MensagemAgendada>> enviarMensagemAgendadaAgora(int id) async {
+    final dados = await _post('/sac/api/agendadas/enviar-agora/$id', {});
+    return _lerAgendadas(dados);
+  }
+
   Future<List<RespostaRapida>> respostasRapidas() async {
     final dados = await _get('/sac/api/rapidas');
     return (dados['rapidas'] as List? ?? []).map((r) => RespostaRapida.deJson((r as Map).cast<String, dynamic>())).toList();

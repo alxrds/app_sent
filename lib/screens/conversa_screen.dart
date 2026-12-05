@@ -20,6 +20,7 @@ import '../texto_rico.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'agenda_screen.dart';
+import 'agendadas_sheet.dart';
 
 class ConversaScreen extends StatefulWidget {
   const ConversaScreen({super.key, required this.conversaId, required this.titulo, required this.perfil, this.interna = false});
@@ -35,6 +36,8 @@ class ConversaScreen extends StatefulWidget {
 
 class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObserver {
   final _mensagens = <Mensagem>[];
+  List<MensagemAgendada> _agendadas = [];
+  bool _whatsappOficial = false;
   final _texto = TextEditingController();
   final _busca = TextEditingController();
   final _rolagem = ScrollController();
@@ -168,6 +171,10 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
         _conversa = detalhe.conversa;
         detalhe.aplicarEm(_mensagens);
         _mensagens.addAll(novas);
+        if (!widget.interna) {
+          _agendadas = detalhe.agendadas;
+          _whatsappOficial = detalhe.whatsappOficial;
+        }
         _carregou = true;
         _erro = null;
       });
@@ -375,6 +382,91 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
     }
   }
 
+  Future<void> _abrirAgendarMensagem({MensagemAgendada? editar}) async {
+    FocusScope.of(context).unfocus();
+    final resultado = await mostrarAgendarMensagemSheet(
+      context,
+      conversaId: widget.conversaId,
+      textoInicial: editar != null ? editar.conteudo : _texto.text.trim(),
+      whatsappOficial: _whatsappOficial,
+      citaWaId: editar == null ? (_respondendo?.waMessageId ?? '') : '',
+      editar: editar,
+    );
+    if (resultado == null || !mounted) return;
+    setState(() {
+      _agendadas = resultado.agendadas;
+      if (resultado.limpouTexto) {
+        _texto.clear();
+        _respondendo = null;
+      }
+    });
+    if (resultado.limpouTexto) {
+      _salvarRascunho();
+    }
+    if (resultado.aviso.isNotEmpty) {
+      mostrarAviso(context, resultado.aviso);
+    }
+  }
+
+  Future<void> _abrirListaAgendadas() async {
+    if (_agendadas.isEmpty) return;
+    final resultado = await mostrarListaAgendadasSheet(context, agendadas: _agendadas);
+    if (resultado == null || !mounted) return;
+    setState(() => _agendadas = resultado.agendadas);
+    if (resultado.recarregarMensagens) {
+      await _buscar();
+    }
+    if (resultado.editar != null && mounted) {
+      await _abrirAgendarMensagem(editar: resultado.editar);
+    }
+  }
+
+  Widget _barraAgendadas() {
+    final c = context.cores;
+    final primeira = _agendadas.first;
+    final qtd = _agendadas.length;
+    final titulo = qtd == 1 ? '1 agendada' : '$qtd agendadas';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: c.cartao,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: c.linha),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: _abrirListaAgendadas,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+            child: Row(
+              children: [
+                Icon(Icons.schedule_rounded, size: 15, color: c.destaque),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: titulo, style: TextStyle(fontWeight: FontWeight.w700, color: c.destaque)),
+                        TextSpan(text: ' · ${formatarDataAgendadaApp(primeira.agendadoPara)}'),
+                        if (primeira.resumo.isNotEmpty)
+                          TextSpan(text: ' — ${primeira.resumo}', style: TextStyle(color: c.textoSuave)),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                ),
+                Icon(Icons.expand_more_rounded, size: 18, color: c.textoSuave),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _barraDaIa() {
     final c = context.cores;
     final temTexto = _texto.text.trim().isNotEmpty;
@@ -383,25 +475,52 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
       padding: const EdgeInsets.only(bottom: 6),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Material(
-          color: c.destaque.withValues(alpha: .14),
-          shape: const StadiumBorder(),
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: _sugerindo || _enviando ? null : _sugerirResposta,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _sugerindo
-                      ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: c.destaque))
-                      : Icon(Icons.auto_awesome, size: 17, color: c.destaque),
-                  const SizedBox(width: 8),
-                  Text(rotulo, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.destaque)),
-                ],
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              Material(
+                color: c.destaque.withValues(alpha: .14),
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: _sugerindo || _enviando ? null : _sugerirResposta,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _sugerindo
+                            ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: c.destaque))
+                            : Icon(Icons.auto_awesome, size: 17, color: c.destaque),
+                        const SizedBox(width: 8),
+                        Text(rotulo, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.destaque)),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: 8),
+              Material(
+                color: c.destaque.withValues(alpha: .14),
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: _enviando ? null : () => _abrirAgendarMensagem(),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.schedule_rounded, size: 17, color: c.destaque),
+                        const SizedBox(width: 8),
+                        Text('Agendar envio', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.destaque)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1165,6 +1284,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (!widget.interna && !_gravando && _agendadas.isNotEmpty) _barraAgendadas(),
             if (_respondendo != null && !_modoNota && !_gravando) _barraResposta(_respondendo!),
             if (!widget.interna && !_modoNota && !_gravando) _barraDaIa(),
             if (_modoNota && !_gravando)

@@ -372,6 +372,10 @@ class _ItemConversa extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
+                          if (!conversa.interna && conversa.agendadasPendentes > 0) ...[
+                            Icon(Icons.schedule_rounded, size: 13.5, color: c.destaque),
+                            const SizedBox(width: 4),
+                          ],
                           Text(
                             _quando(conversa.ultimaEm),
                             style: TextStyle(fontSize: 12, color: naoLida ? c.destaque : c.textoSuave, fontWeight: naoLida ? FontWeight.w700 : FontWeight.w400),

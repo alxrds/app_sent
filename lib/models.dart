@@ -108,6 +108,7 @@ class Conversa {
     required this.naoLidas,
     required this.ultima,
     required this.ultimaEm,
+    this.agendadasPendentes = 0,
   });
 
   factory Conversa.deJson(Map<String, dynamic> j) {
@@ -125,6 +126,7 @@ class Conversa {
       naoLidas: _int(j['nao_lidas']),
       ultima: _texto(j['ultima']),
       ultimaEm: dataDoServidor(j['ultima_mensagem_em']),
+      agendadasPendentes: _int(j['agendadas_pendentes']),
     );
   }
 
@@ -140,6 +142,7 @@ class Conversa {
   final int naoLidas;
   final String ultima;
   final DateTime? ultimaEm;
+  final int agendadasPendentes;
 
   bool get encerrada => status == 'encerrada';
   bool get online => interna && status == 'online';
@@ -239,8 +242,56 @@ class Mensagem {
   }
 }
 
+class MensagemAgendada {
+  MensagemAgendada({
+    required this.id,
+    required this.conversaId,
+    required this.tipo,
+    required this.conteudo,
+    required this.midiaNome,
+    required this.agendadoPara,
+    required this.cancelarSeResponder,
+    required this.autorNome,
+  });
+
+  factory MensagemAgendada.deJson(Map<String, dynamic> j) => MensagemAgendada(
+    id: _int(j['id']),
+    conversaId: _int(j['conversa_id']),
+    tipo: _texto(j['tipo']).isNotEmpty ? _texto(j['tipo']) : 'texto',
+    conteudo: _texto(j['conteudo']),
+    midiaNome: _texto(j['midia_nome']),
+    agendadoPara: dataDoServidor(j['agendado_para']),
+    cancelarSeResponder: j['cancelar_se_responder'] == true || _int(j['cancelar_se_responder']) == 1,
+    autorNome: _texto(j['autor_nome']).isNotEmpty ? _texto(j['autor_nome']) : 'Equipe',
+  );
+
+  final int id;
+  final int conversaId;
+  final String tipo;
+  final String conteudo;
+  final String midiaNome;
+  final DateTime? agendadoPara;
+  final bool cancelarSeResponder;
+  final String autorNome;
+
+  String get resumo {
+    final mapa = {'imagem': 'Foto', 'video': 'Vídeo', 'audio': 'Áudio', 'documento': midiaNome.isNotEmpty ? midiaNome : 'Arquivo'};
+    final tag = mapa[tipo] ?? '';
+    final txt = conteudo.trim();
+    if (tag.isNotEmpty && txt.isNotEmpty) return '[$tag] $txt';
+    if (txt.isNotEmpty) return txt;
+    return tag.isNotEmpty ? '[$tag]' : '';
+  }
+}
+
 class DetalheConversa {
-  DetalheConversa({required this.conversa, required this.mensagens, this.atualizacoes = const {}});
+  DetalheConversa({
+    required this.conversa,
+    required this.mensagens,
+    this.atualizacoes = const {},
+    this.agendadas = const [],
+    this.whatsappOficial = false,
+  });
 
   factory DetalheConversa.deJson(Map<String, dynamic> j) => DetalheConversa(
     conversa: Conversa.deJson((j['conversa'] as Map).cast<String, dynamic>()),
@@ -249,11 +300,15 @@ class DetalheConversa {
       for (final chave in const ['recentesStatus', 'midiaRecente', 'reacoesRecentes', 'apagadasRecentes', 'transcricoesRecentes'])
         chave: (j[chave] as List? ?? []).whereType<Map>().map((m) => m.cast<String, dynamic>()).toList(),
     },
+    agendadas: (j['agendadas'] as List? ?? []).whereType<Map>().map((m) => MensagemAgendada.deJson(m.cast<String, dynamic>())).toList(),
+    whatsappOficial: j['whatsapp_oficial'] == true,
   );
 
   final Conversa conversa;
   final List<Mensagem> mensagens;
   final Map<String, List<Map<String, dynamic>>> atualizacoes;
+  final List<MensagemAgendada> agendadas;
+  final bool whatsappOficial;
 
   bool aplicarEm(List<Mensagem> lista) {
     final porId = {for (final m in lista) m.id: m};
