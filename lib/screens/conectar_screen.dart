@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../api.dart';
 import '../models.dart';
@@ -61,54 +62,57 @@ class _ConectarScreenState extends State<ConectarScreen> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Center(child: LogoProduto()),
-                  const SizedBox(height: 28),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text('Conecte este celular à sua conta', style: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 14),
-                          const _Passo(numero: 1, texto: 'No computador, entre no painel do Sent.'),
-                          const _Passo(numero: 2, texto: 'Abra Meu perfil → Aplicativo no celular → Gerar código.'),
-                          const _Passo(numero: 3, texto: 'Leia o QR Code com a câmera ou digite o código que aparece embaixo dele.'),
-                          const SizedBox(height: 22),
-                          FilledButton.icon(
-                            onPressed: _conectando ? null : _lerQr,
-                            icon: _conectando
-                                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                                : const Icon(Icons.qr_code_scanner),
-                            label: Text(_conectando ? 'Conectando...' : 'Ler QR Code'),
-                          ),
-                          const SizedBox(height: 10),
-                          OutlinedButton.icon(
-                            onPressed: _conectando ? null : _digitarCodigo,
-                            icon: const Icon(Icons.keyboard_outlined),
-                            label: const Text('Digitar código'),
-                          ),
-                        ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: estiloDaBarraDeStatus(context),
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Center(child: LogoProduto()),
+                    const SizedBox(height: 28),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text('Conecte este celular à sua conta', style: tema.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 14),
+                            const _Passo(numero: 1, texto: 'No computador, entre no painel do Sent.'),
+                            const _Passo(numero: 2, texto: 'Abra Meu perfil → Aplicativo no celular → Gerar código.'),
+                            const _Passo(numero: 3, texto: 'Leia o QR Code com a câmera ou digite o código que aparece embaixo dele.'),
+                            const SizedBox(height: 22),
+                            FilledButton.icon(
+                              onPressed: _conectando ? null : _lerQr,
+                              icon: _conectando
+                                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                  : const Icon(Icons.qr_code_scanner),
+                              label: Text(_conectando ? 'Conectando...' : 'Ler QR Code'),
+                            ),
+                            const SizedBox(height: 10),
+                            OutlinedButton.icon(
+                              onPressed: _conectando ? null : _digitarCodigo,
+                              icon: const Icon(Icons.keyboard_outlined),
+                              label: const Text('Digitar código'),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    'Você entra com as mesmas permissões que tem no painel. O código vale por 2 minutos e só uma vez.',
-                    textAlign: TextAlign.center,
-                    style: tema.textTheme.bodySmall,
-                  ),
-                ],
+                    const SizedBox(height: 18),
+                    Text(
+                      'Você entra com as mesmas permissões que tem no painel. O código vale por 2 minutos e só uma vez.',
+                      textAlign: TextAlign.center,
+                      style: tema.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

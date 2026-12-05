@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'api.dart';
@@ -363,7 +364,7 @@ class CabecalhoApp extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    return SafeArea(
+    final conteudo = SafeArea(
       bottom: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 10, 12, 0),
@@ -398,6 +399,7 @@ class CabecalhoApp extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
     );
+    return AnnotatedRegion<SystemUiOverlayStyle>(value: estiloDaBarraDeStatus(context), child: conteudo);
   }
 }
 
@@ -605,3 +607,6 @@ class _PintorBarra extends CustomPainter {
   @override
   bool shouldRepaint(_PintorBarra antigo) => antigo.x != x || antigo.cor != cor;
 }
+
+SystemUiOverlayStyle estiloDaBarraDeStatus(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
