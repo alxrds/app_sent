@@ -6,8 +6,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <application
         android:label="Sent"
         android:name="${applicationName}"
@@ -38,8 +36,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="*.sent.app.br" android:pathPrefix="/app/conectar" />
-                <data android:scheme="https" android:host="segati.adv.br" android:pathPrefix="/app/conectar" />
-                <data android:scheme="https" android:host="goncalvesmota.adv.br" android:pathPrefix="/app/conectar" />
+                <data android:scheme="https" android:host="uau.dev.br" android:pathPrefix="/app/conectar" />
             </intent-filter>
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
         </activity>
