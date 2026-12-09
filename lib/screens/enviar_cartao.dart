@@ -105,7 +105,7 @@ class _EscolherContatoState extends State<_EscolherContato> {
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.account_circle, color: c.destaque, size: 32),
                 title: Text(contato.nome),
-                subtitle: Text(contato.telefone),
+                subtitle: Text(telefoneFormatado(contato.telefone)),
                 onTap: () => Navigator.pop(context, contato),
               ),
             const SizedBox(height: 18),
@@ -139,6 +139,7 @@ class _EscolherLocalState extends State<_EscolherLocal> {
   bool _carregandoEmpresa = true;
   bool _buscando = false;
   bool _localizando = false;
+  bool _semResultado = false;
   List<Lugar> _achados = [];
 
   @override
@@ -173,13 +174,21 @@ class _EscolherLocalState extends State<_EscolherLocal> {
     _espera?.cancel();
     _espera = Timer(const Duration(milliseconds: 600), () async {
       if (termo.trim().length < 4) {
-        setState(() => _achados = []);
+        setState(() {
+          _achados = [];
+          _semResultado = false;
+        });
         return;
       }
       setState(() => _buscando = true);
       try {
         final achados = await EcoApi.instancia.buscarEndereco(termo.trim());
-        if (mounted) setState(() => _achados = achados);
+        if (mounted) {
+          setState(() {
+            _achados = achados;
+            _semResultado = achados.isEmpty;
+          });
+        }
       } catch (_) {
         if (mounted) mostrarAviso(context, 'Não foi possível buscar o endereço agora.');
       } finally {
@@ -274,6 +283,11 @@ class _EscolherLocalState extends State<_EscolherLocal> {
                 suffixIcon: _buscando ? const Padding(padding: EdgeInsets.all(14), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))) : null,
               ),
             ),
+            if (_semResultado)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text('Nenhum endereço encontrado. Tente com rua, número e cidade.', style: TextStyle(color: c.textoSuave)),
+              ),
             if (_podeSalvar && _achados.isNotEmpty)
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,

@@ -21,7 +21,7 @@ Lições do app do escritório (não repetir):
 - Push e permissões só valem se o `scripts/ipa.sh` gravar o `Runner.entitlements` no
   archive — sempre gerar pelo script, nunca pelo Xcode direto.
 
-## ➡️ AGORA (09/12, do Windows): IPA 1.0.16 (21) — Contato, Localização (GPS) e histórico do WhatsApp
+## ➡️ AGORA (09/12, do Windows): IPA 1.0.17 (22) — Contato, Localização (GPS) e histórico do WhatsApp
 
 - `git pull`, `flutter pub get` e `cd ios && pod install` (pacote novo: `geolocator`).
 - `Info.plist` ganhou `NSLocationWhenInUseUsageDescription` (texto em português). Confira que continua só iPhone.

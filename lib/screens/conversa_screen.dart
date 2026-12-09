@@ -66,6 +66,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
   Mensagem? _respondendo;
   int? _destacada;
   final _chavesBaloes = <int, GlobalKey>{};
+  final _chaveHistorico = GlobalKey();
   final _chaveLista = GlobalKey();
   String? _diaNoTopo;
   bool _mostrarDiaNoTopo = false;
@@ -1183,7 +1184,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
       itemCount: visiveis.length + (mostrarHistorico ? 1 : 0),
       itemBuilder: (_, posicao) {
         if (posicao == visiveis.length) {
-          return _FaixaHistorico(itens: _historico);
+          return _FaixaHistorico(key: _chaveHistorico, itens: _historico);
         }
         final i = visiveis.length - 1 - posicao;
         final m = visiveis[i];
@@ -1233,7 +1234,9 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
         doTopo = m;
       }
     }
-    final rotulo = doTopo == null ? null : _rotuloDia(doTopo.criadoEm!);
+    final faixa = _chaveHistorico.currentContext?.findRenderObject() as RenderBox?;
+    final faixaVisivel = faixa != null && faixa.attached && faixa.hasSize && faixa.localToGlobal(Offset.zero, ancestor: lista).dy + faixa.size.height > 0;
+    final rotulo = doTopo == null || faixaVisivel ? null : _rotuloDia(doTopo.criadoEm!);
     if (rotulo != _diaNoTopo || !_mostrarDiaNoTopo) {
       setState(() {
         _diaNoTopo = rotulo;
@@ -1551,7 +1554,7 @@ class _PainelRapidasState extends State<_PainelRapidas> {
 }
 
 class _FaixaHistorico extends StatelessWidget {
-  const _FaixaHistorico({required this.itens});
+  const _FaixaHistorico({super.key, required this.itens});
 
   final List<ItemDoHistorico> itens;
 
