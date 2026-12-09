@@ -21,6 +21,14 @@ Lições do app do escritório (não repetir):
 - Push e permissões só valem se o `scripts/ipa.sh` gravar o `Runner.entitlements` no
   archive — sempre gerar pelo script, nunca pelo Xcode direto.
 
+## ➡️ AGORA (09/12, do Windows): IPA 1.0.16 (21) — Contato, Localização (GPS) e histórico do WhatsApp
+
+- `git pull`, `flutter pub get` e `cd ios && pod install` (pacote novo: `geolocator`).
+- `Info.plist` ganhou `NSLocationWhenInUseUsageDescription` (texto em português). Confira que continua só iPhone.
+- No Simulador: conversa de WhatsApp → clipe → Localização → "Minha localização atual" (o Simulador simula a posição em
+  Features → Location) e Contato (buscar e digitar). Não enviar para cliente real; usar o demo.
+- Gerar e enviar o IPA como de costume; anotar aqui e dar `git push`.
+
 ## ➡️ AGORA (05/12, do Windows): IPA 1.0.15 (18) — Agendamento de mensagens no chat
 
 > 📌 **PARA O WINDOWS (05/12, do Mac) — dar `git pull` antes de mexer:** corrigida a **barra de status do iPhone** (relógio/ícones brancos sobre fundo claro ao voltar da conversa para a lista). Código novo em `lib/widgets.dart` (`CabecalhoApp` envolvido em `AnnotatedRegion<SystemUiOverlayStyle>` + função `estiloDaBarraDeStatus`) e em `lib/screens/conectar_screen.dart` (mesmo `AnnotatedRegion`). Ícones escuros no tema claro e claros no tema escuro. **pubspec agora em `1.0.15+19`** (a exportação da Apple subiu o build sozinha porque o build anterior já estava no App Store Connect) — o próximo Android precisa sair com build ≥ 19. No Android a barra também passa a seguir o tema; vale conferir no emulador no próximo APK.
