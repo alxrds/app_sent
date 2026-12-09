@@ -21,6 +21,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'agenda_screen.dart';
 import 'agendadas_sheet.dart';
+import 'enviar_cartao.dart';
 
 class ConversaScreen extends StatefulWidget {
   const ConversaScreen({super.key, required this.conversaId, required this.titulo, required this.perfil, this.interna = false});
@@ -37,6 +38,7 @@ class ConversaScreen extends StatefulWidget {
 class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObserver {
   final _mensagens = <Mensagem>[];
   List<MensagemAgendada> _agendadas = [];
+  List<ItemDoHistorico> _historico = [];
   bool _whatsappOficial = false;
   final _texto = TextEditingController();
   final _busca = TextEditingController();
@@ -174,6 +176,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
         if (!widget.interna) {
           _agendadas = detalhe.agendadas;
           _whatsappOficial = detalhe.whatsappOficial;
+          if (detalhe.historico.isNotEmpty) _historico = detalhe.historico;
         }
         _carregou = true;
         _erro = null;
@@ -273,6 +276,8 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
     });
   }
 
+  bool get _aceitaCartao => !widget.interna && !_whatsappOficial && (_conversa?.canal ?? 'whatsapp') == 'whatsapp';
+
   Future<void> _menuMais() async {
     FocusScope.of(context).unfocus();
     final opcoes = [
@@ -282,6 +287,8 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
       if (!widget.interna) (chave: 'rapidas', rotulo: 'Respostas\nrápidas', icone: Icons.bolt, cor: context.cores.destaque),
       if (!widget.interna)
         (chave: 'nota', rotulo: _modoNota ? 'Voltar ao\ncliente' : 'Nota\ninterna', icone: Icons.sticky_note_2_outlined, cor: const Color(0xFFD9A21B)),
+      if (_aceitaCartao) (chave: 'contato', rotulo: 'Contato', icone: Icons.person_outline, cor: const Color(0xFF0795DC)),
+      if (_aceitaCartao) (chave: 'local', rotulo: 'Localização', icone: Icons.location_on_outlined, cor: const Color(0xFF1FA855)),
     ];
     final opcao = await showModalBottomSheet<String>(
       context: context,
@@ -290,12 +297,12 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
       builder: (contexto) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 24),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Wrap(
+            runSpacing: 8,
             children: [
               for (final o in opcoes)
-                Expanded(
+                SizedBox(
+                  width: (MediaQuery.of(contexto).size.width - 16) / (opcoes.length > 5 ? 4 : opcoes.length),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(16),
                     onTap: () => Navigator.pop(contexto, o.chave),
@@ -331,6 +338,29 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
     }
     if (opcao == 'rapidas') {
       await _respostasRapidas();
+      return;
+    }
+    if (opcao == 'contato') {
+      final contato = await escolherContatoParaEnviar(context);
+      if (contato != null) {
+        await _executar(() async {
+          final entregue = await EcoApi.instancia.enviarContato(widget.conversaId, contato.nome, contato.telefone);
+          return entregue ? null : 'O contato foi salvo, mas o WhatsApp não confirmou o envio.';
+        });
+      }
+      return;
+    }
+    if (opcao == 'local') {
+      final escolha = await escolherLocalParaEnviar(context);
+      if (escolha != null) {
+        await _executar(() async {
+          if (escolha.salvarComoEmpresa) {
+            await EcoApi.instancia.salvarLocalDaEmpresa(escolha.lugar);
+          }
+          final entregue = await EcoApi.instancia.enviarLocalizacao(widget.conversaId, escolha.lugar);
+          return entregue ? null : 'A localização foi salva, mas o WhatsApp não confirmou o envio.';
+        });
+      }
       return;
     }
     if (opcao == 'nota') {
@@ -1141,7 +1171,8 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
     final visiveis = _buscando && termo.isNotEmpty
         ? _mensagens.where((m) => '${m.conteudo} ${m.transcricao}'.toLowerCase().contains(termo)).toList()
         : _mensagens;
-    if (visiveis.isEmpty) {
+    final mostrarHistorico = _historico.isNotEmpty && !(_buscando && termo.isNotEmpty);
+    if (visiveis.isEmpty && !mostrarHistorico) {
       return Center(child: Text(_buscando && termo.isNotEmpty ? 'Nada encontrado para "${_busca.text.trim()}".' : 'Nenhuma mensagem ainda.'));
     }
     return ListView.builder(
@@ -1149,8 +1180,11 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
       controller: _rolagem,
       reverse: true,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-      itemCount: visiveis.length,
+      itemCount: visiveis.length + (mostrarHistorico ? 1 : 0),
       itemBuilder: (_, posicao) {
+        if (posicao == visiveis.length) {
+          return _FaixaHistorico(itens: _historico);
+        }
         final i = visiveis.length - 1 - posicao;
         final m = visiveis[i];
         final anterior = i > 0 ? visiveis[i - 1] : null;
@@ -1513,6 +1547,80 @@ class _PainelRapidasState extends State<_PainelRapidas> {
         ),
       ),
     );
+  }
+}
+
+class _FaixaHistorico extends StatelessWidget {
+  const _FaixaHistorico({required this.itens});
+
+  final List<ItemDoHistorico> itens;
+
+  static const _rotulos = {
+    'imagem': '📷 Foto do histórico',
+    'video': '🎥 Vídeo do histórico',
+    'audio': '🎤 Áudio do histórico',
+    'documento': '📄 Documento do histórico',
+    'sticker': 'Figurinha do histórico',
+  };
+
+  Widget _conteudo(ItemDoHistorico item) {
+    if (item.tipo == 'localizacao') {
+      return _CartaoLocalizacao(localizacao: lerLocalizacao(item.conteudo), claro: false);
+    }
+    if (item.tipo == 'contato') {
+      return _CartaoContato(conteudo: item.conteudo, claro: false);
+    }
+    final rotulo = _rotulos[item.tipo];
+    if (rotulo == null) {
+      return TextoRico(item.conteudo);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(rotulo, style: const TextStyle(fontStyle: FontStyle.italic)),
+        if (item.conteudo.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: TextoRico(item.conteudo)),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    final filhos = <Widget>[const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Center(child: _ChipDia(texto: 'Histórico do WhatsApp, trazido do celular ao conectar')))];
+    DateTime? ultimoDia;
+    for (final item in itens) {
+      final data = item.criadoEm;
+      if (data != null && (ultimoDia == null || data.year != ultimoDia.year || data.month != ultimoDia.month || data.day != ultimoDia.day)) {
+        ultimoDia = data;
+        filhos.add(_SeparadorDia(data: data));
+      }
+      final hora = data == null ? '' : DateFormat('HH:mm').format(data);
+      filhos.add(
+        Align(
+          alignment: item.entrada ? Alignment.centerLeft : Alignment.centerRight,
+          child: Container(
+            constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .78),
+            margin: const EdgeInsets.symmetric(vertical: 2),
+            padding: const EdgeInsets.fromLTRB(10, 7, 10, 5),
+            decoration: BoxDecoration(
+              color: c.balaoRecebido.withValues(alpha: .7),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: c.linha),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Align(alignment: Alignment.centerLeft, child: _conteudo(item)),
+                const SizedBox(height: 3),
+                Text(item.entrada ? hora : 'enviada pelo celular · $hora', style: TextStyle(fontSize: 11, color: c.textoSuave)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    filhos.add(const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Center(child: _ChipDia(texto: 'Fim do histórico do WhatsApp'))));
+    return Column(children: filhos);
   }
 }
 

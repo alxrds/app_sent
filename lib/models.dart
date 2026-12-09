@@ -291,6 +291,7 @@ class DetalheConversa {
     this.atualizacoes = const {},
     this.agendadas = const [],
     this.whatsappOficial = false,
+    this.historico = const [],
   });
 
   factory DetalheConversa.deJson(Map<String, dynamic> j) => DetalheConversa(
@@ -302,6 +303,7 @@ class DetalheConversa {
     },
     agendadas: (j['agendadas'] as List? ?? []).whereType<Map>().map((m) => MensagemAgendada.deJson(m.cast<String, dynamic>())).toList(),
     whatsappOficial: j['whatsapp_oficial'] == true,
+    historico: (j['historico'] as List? ?? []).whereType<Map>().map((m) => ItemDoHistorico.deJson(m.cast<String, dynamic>())).toList(),
   );
 
   final Conversa conversa;
@@ -309,6 +311,7 @@ class DetalheConversa {
   final Map<String, List<Map<String, dynamic>>> atualizacoes;
   final List<MensagemAgendada> agendadas;
   final bool whatsappOficial;
+  final List<ItemDoHistorico> historico;
 
   bool aplicarEm(List<Mensagem> lista) {
     final porId = {for (final m in lista) m.id: m};
@@ -572,6 +575,54 @@ class ContatoDaAgenda {
 
   final int contatoId;
   final int conversaId;
+  final String nome;
+  final String telefone;
+}
+
+class ItemDoHistorico {
+  ItemDoHistorico({required this.entrada, required this.tipo, required this.conteudo, required this.criadoEm});
+
+  factory ItemDoHistorico.deJson(Map<String, dynamic> j) => ItemDoHistorico(
+    entrada: _texto(j['direcao']) != 'saida',
+    tipo: _texto(j['tipo']),
+    conteudo: _texto(j['conteudo']),
+    criadoEm: dataDoServidor(j['criado_em']),
+  );
+
+  final bool entrada;
+  final String tipo;
+  final String conteudo;
+  final DateTime? criadoEm;
+}
+
+class Lugar {
+  const Lugar({required this.nome, required this.endereco, required this.latitude, required this.longitude});
+
+  factory Lugar.deJson(Map<String, dynamic> j) => Lugar(
+    nome: _texto(j['nome']),
+    endereco: _texto(j['endereco']),
+    latitude: (j['latitude'] as num?)?.toDouble() ?? double.tryParse(_texto(j['latitude'])) ?? 0,
+    longitude: (j['longitude'] as num?)?.toDouble() ?? double.tryParse(_texto(j['longitude'])) ?? 0,
+  );
+
+  final String nome;
+  final String endereco;
+  final double latitude;
+  final double longitude;
+
+  Map<String, String> paraEnviar() => {
+    'nome': nome,
+    'endereco': endereco,
+    'latitude': latitude.toStringAsFixed(7),
+    'longitude': longitude.toStringAsFixed(7),
+  };
+}
+
+class ContatoParaCartao {
+  const ContatoParaCartao({required this.nome, required this.telefone});
+
+  factory ContatoParaCartao.deJson(Map<String, dynamic> j) => ContatoParaCartao(nome: _texto(j['nome']), telefone: _texto(j['telefone']));
+
   final String nome;
   final String telefone;
 }

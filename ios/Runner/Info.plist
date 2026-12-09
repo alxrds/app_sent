@@ -63,6 +63,8 @@
 		<false/>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>Para enviar a sua localização atual ao cliente na conversa.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>A câmera é usada para ler o QR Code que conecta este celular à sua conta da empresa.</string>
 		<key>NSFaceIDUsageDescription</key>

@@ -122,6 +122,70 @@ class EcoApi {
     return dados['gateway_ok'] != false;
   }
 
+  Future<bool> enviarLocalizacao(int conversaId, Lugar lugar) async {
+    final dados = await _post('/sac/api/enviar-localizacao/$conversaId', lugar.paraEnviar());
+    return dados['gateway_ok'] != false;
+  }
+
+  Future<bool> enviarContato(int conversaId, String nome, String telefone) async {
+    final dados = await _post('/sac/api/enviar-contato/$conversaId', {'nome': nome, 'telefone': telefone});
+    return dados['gateway_ok'] != false;
+  }
+
+  Future<List<ContatoParaCartao>> contatosParaCartao(String termo) async {
+    final dados = await _get('/sac/api/contatos-para-cartao?q=${Uri.encodeQueryComponent(termo)}');
+    return (dados['contatos'] as List? ?? []).whereType<Map>().map((c) => ContatoParaCartao.deJson(c.cast<String, dynamic>())).toList();
+  }
+
+  Future<({Lugar? local, bool podeSalvar})> localDaEmpresa() async {
+    final dados = await _get('/sac/api/local-empresa');
+    final local = dados['local'];
+    return (local: local is Map ? Lugar.deJson(local.cast<String, dynamic>()) : null, podeSalvar: dados['pode_salvar'] == true);
+  }
+
+  Future<void> salvarLocalDaEmpresa(Lugar lugar) => _post('/sac/api/local-empresa', lugar.paraEnviar());
+
+  Future<List<Lugar>> buscarEndereco(String termo) async {
+    final resposta = await _executar(() => http.get(
+      Uri.https('nominatim.openstreetmap.org', '/search', {'q': termo, 'format': 'jsonv2', 'addressdetails': '1', 'countrycodes': 'br', 'limit': '8'}),
+      headers: {'User-Agent': 'SentApp/1.0', 'Accept-Language': 'pt-BR'},
+    ));
+    final lista = jsonDecode(utf8.decode(resposta.bodyBytes));
+    return lista is List ? lista.whereType<Map>().map((l) => _lugarDoMapa(l.cast<String, dynamic>())).toList() : [];
+  }
+
+  Future<Lugar> lugarDoPonto(double latitude, double longitude) async {
+    try {
+      final resposta = await _executar(() => http.get(
+        Uri.https('nominatim.openstreetmap.org', '/reverse', {'lat': '$latitude', 'lon': '$longitude', 'format': 'jsonv2', 'addressdetails': '1'}),
+        headers: {'User-Agent': 'SentApp/1.0', 'Accept-Language': 'pt-BR'},
+      ));
+      final dados = jsonDecode(utf8.decode(resposta.bodyBytes));
+      if (dados is Map && dados['lat'] != null) {
+        final lugar = _lugarDoMapa(dados.cast<String, dynamic>());
+        return Lugar(nome: 'Minha localização', endereco: lugar.endereco, latitude: latitude, longitude: longitude);
+      }
+    } catch (_) {}
+    return Lugar(nome: 'Minha localização', endereco: '', latitude: latitude, longitude: longitude);
+  }
+
+  static Lugar _lugarDoMapa(Map<String, dynamic> l) {
+    final a = (l['address'] as Map? ?? {}).cast<String, dynamic>();
+    String campo(List<String> chaves) => chaves.map((c) => '${a[c] ?? ''}').firstWhere((v) => v.isNotEmpty, orElse: () => '');
+    final rua = [campo(['road', 'pedestrian', 'footway']), campo(['house_number'])].where((p) => p.isNotEmpty).join(', ');
+    final cidade = campo(['city', 'town', 'village', 'municipality']);
+    final uf = campo(['ISO3166-2-lvl4']).replaceFirst('BR-', '');
+    final partes = [rua, campo(['suburb', 'neighbourhood']), [cidade, uf].where((p) => p.isNotEmpty).join(' - '), campo(['postcode'])].where((p) => p.isNotEmpty).toList();
+    final nome = '${l['name'] ?? ''}'.trim();
+    final endereco = partes.isNotEmpty ? partes.join(', ') : '${l['display_name'] ?? ''}';
+    return Lugar(
+      nome: nome.isNotEmpty && !rua.startsWith(nome) ? nome : '',
+      endereco: endereco,
+      latitude: double.tryParse('${l['lat']}') ?? 0,
+      longitude: double.tryParse('${l['lon']}') ?? 0,
+    );
+  }
+
   Future<DetalheConversa> mensagensInternas(int colegaId, {int desde = 0}) async {
     final dados = await _get('/sac/api/interno/mensagens/$colegaId?desde=$desde');
     return DetalheConversa.deJson(dados);
