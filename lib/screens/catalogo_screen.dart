@@ -85,7 +85,9 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
 
   Future<void> _abrirEditor(ItemDoCatalogo? item, {({List<int> bytes, String nome})? fotoInicial}) async {
     final mudou = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => EditorDoItemScreen(item: item, categorias: _categorias, fotoInicial: fotoInicial)),
+      MaterialPageRoute(
+        builder: (_) => EditorDoItemScreen(item: item, categorias: _categorias, fotoInicial: fotoInicial),
+      ),
     );
     if (mudou == true) await _carregar();
   }
@@ -112,7 +114,11 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(_erro!, textAlign: TextAlign.center, style: TextStyle(color: c.textoSuave)),
+              Text(
+                _erro!,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: c.textoSuave),
+              ),
               const SizedBox(height: 14),
               FilledButton.icon(
                 style: _compacto,
@@ -132,7 +138,10 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: _podeEditar
-          ? FloatingActionButton.extended(onPressed: _novoItem, icon: const Icon(Icons.add_a_photo_outlined), label: const Text('Novo item'))
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: 84),
+              child: FloatingActionButton.extended(onPressed: _novoItem, icon: const Icon(Icons.add_a_photo_outlined), label: const Text('Novo item')),
+            )
           : null,
       body: RefreshIndicator(
         onRefresh: _carregar,
@@ -145,7 +154,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                 child: TextField(
                   controller: _busca,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Buscar item'),
+                  decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: 'Buscar item', fillColor: c.cartao),
                 ),
               ),
             ),
@@ -160,11 +169,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
                       for (final categoria in ['', ..._categorias])
                         Padding(
                           padding: const EdgeInsets.only(right: 6),
-                          child: ChoiceChip(
-                            label: Text(categoria.isEmpty ? 'Todos' : categoria),
-                            selected: _categoria == categoria,
-                            onSelected: (_) => setState(() => _categoria = categoria),
-                          ),
+                          child: ChoiceChip(label: Text(categoria.isEmpty ? 'Todos' : categoria), selected: _categoria == categoria, onSelected: (_) => setState(() => _categoria = categoria)),
                         ),
                     ],
                   ),
@@ -179,15 +184,12 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(14, 6, 14, 96),
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 180),
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 240, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .58),
                   delegate: SliverChildBuilderDelegate(
-                    (_, i) => _CartaoDoItem(
-                      item: visiveis[i],
-                      aoTocar: () => _podeEditar ? _abrirEditor(visiveis[i]) : _verItem(visiveis[i]),
-                      aoMudarDisponivel: (v) => _alternarDisponivel(visiveis[i], v),
-                    ),
+                    (_, i) =>
+                        _CartaoDoItem(item: visiveis[i], aoTocar: () => _podeEditar ? _abrirEditor(visiveis[i]) : _verItem(visiveis[i]), aoMudarDisponivel: (v) => _alternarDisponivel(visiveis[i], v)),
                     childCount: visiveis.length,
                   ),
                 ),
@@ -212,7 +214,10 @@ class _CartaoDoItem extends StatelessWidget {
     return Material(
       color: c.cartao,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: c.linha)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: c.linha),
+      ),
       child: InkWell(
         onTap: aoTocar,
         child: Column(
@@ -231,7 +236,10 @@ class _CartaoDoItem extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(color: Colors.black.withValues(alpha: .6), borderRadius: BorderRadius.circular(99)),
-                        child: Text('${item.fotosUrl.length} fotos', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                        child: Text(
+                          '${item.fotosUrl.length} fotos',
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
                 ],
@@ -244,8 +252,18 @@ class _CartaoDoItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (item.categoria.isNotEmpty)
-                      Text(item.categoria.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: c.textoSuave, letterSpacing: .4)),
-                    Text(item.nome, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, height: 1.25)),
+                      Text(
+                        item.categoria.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: c.textoSuave, letterSpacing: .4),
+                      ),
+                    Text(
+                      item.nome,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, height: 1.25),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       item.precoTexto.isEmpty ? 'Sob consulta' : item.precoTexto,
@@ -254,9 +272,16 @@ class _CartaoDoItem extends StatelessWidget {
                     const Spacer(),
                     Row(
                       children: [
-                        Transform.scale(scale: .8, alignment: Alignment.centerLeft, child: Switch(value: item.disponivel, onChanged: aoMudarDisponivel)),
+                        Transform.scale(
+                          scale: .8,
+                          alignment: Alignment.centerLeft,
+                          child: Switch(value: item.disponivel, onChanged: aoMudarDisponivel),
+                        ),
                         Expanded(
-                          child: Text(item.disponivel ? 'Disponível' : 'Esgotado', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: item.disponivel ? null : Colors.red.shade400)),
+                          child: Text(
+                            item.disponivel ? 'Disponível' : 'Esgotado',
+                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: item.disponivel ? null : Colors.red.shade400),
+                          ),
                         ),
                       ],
                     ),
@@ -280,7 +305,10 @@ class _FotoDoItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    final vazio = Container(color: c.linha.withValues(alpha: .4), child: Icon(Icons.photo_outlined, size: 36, color: c.textoSuave));
+    final vazio = Container(
+      color: c.linha.withValues(alpha: .4),
+      child: Icon(Icons.photo_outlined, size: 36, color: c.textoSuave),
+    );
     if (url.isEmpty) return vazio;
     final imagem = Image.network(EcoApi.instancia.urlAbsoluta(url), fit: BoxFit.cover, errorBuilder: (_, _, _) => vazio);
     if (!apagada) return imagem;
@@ -311,14 +339,23 @@ class _DetalheDoItem extends StatelessWidget {
                 child: PageView(
                   children: [
                     for (final url in item.fotosUrl)
-                      Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: ClipRRect(borderRadius: BorderRadius.circular(12), child: _FotoDoItem(url: url))),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: _FotoDoItem(url: url),
+                        ),
+                      ),
                   ],
                 ),
               ),
             const SizedBox(height: 12),
             Text(item.nome, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
-            Text(item.precoTexto.isEmpty ? 'Sob consulta' : item.precoTexto, style: TextStyle(fontWeight: FontWeight.w800, color: c.destaque, fontSize: 16)),
+            Text(
+              item.precoTexto.isEmpty ? 'Sob consulta' : item.precoTexto,
+              style: TextStyle(fontWeight: FontWeight.w800, color: c.destaque, fontSize: 16),
+            ),
             if (item.codigo.isNotEmpty) ...[const SizedBox(height: 4), Text('Código: ${item.codigo}', style: TextStyle(color: c.textoSuave))],
             if (item.descricao.trim().isNotEmpty) ...[const SizedBox(height: 10), Text(item.descricao.trim())],
             if (item.variacoes.isNotEmpty) ...[
@@ -329,7 +366,10 @@ class _DetalheDoItem extends StatelessWidget {
                 children: [
                   for (final v in item.variacoes)
                     Chip(
-                      label: Text(v.nome, style: TextStyle(decoration: v.disponivel ? null : TextDecoration.lineThrough, color: v.disponivel ? null : c.textoSuave)),
+                      label: Text(
+                        v.nome,
+                        style: TextStyle(decoration: v.disponivel ? null : TextDecoration.lineThrough, color: v.disponivel ? null : c.textoSuave),
+                      ),
                       visualDensity: VisualDensity.compact,
                     ),
                 ],
@@ -508,7 +548,10 @@ class _EditorDoItemScreenState extends State<EditorDoItemScreen> {
       width: 84,
       height: 84,
       margin: const EdgeInsets.only(right: 8),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: c.linha)),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: c.linha),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         fit: StackFit.expand,
@@ -534,7 +577,10 @@ class _EditorDoItemScreenState extends State<EditorDoItemScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: c.marca, borderRadius: BorderRadius.circular(99)),
-                child: const Text('Capa', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                child: const Text(
+                  'Capa',
+                  style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
         ],
@@ -556,119 +602,155 @@ class _EditorDoItemScreenState extends State<EditorDoItemScreen> {
           actions: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: FilledButton.icon(
-                style: _compacto,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: Colors.white, disabledForegroundColor: Colors.white70),
                 onPressed: _salvando ? null : _salvar,
-                icon: _salvando
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Icon(_salvo ? Icons.check : Icons.save_outlined),
-                label: Text(_salvo ? 'Salvo' : 'Salvar'),
+                icon: _salvando ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Icon(_salvo ? Icons.check : Icons.save_outlined),
+                label: Text(_salvo ? 'Salvo' : 'Salvar', style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
-            if (_id > 0) IconButton(onPressed: _excluir, tooltip: 'Excluir', icon: Icon(Icons.delete_outline, color: Colors.red.shade400)),
+            if (_id > 0)
+              IconButton(
+                onPressed: _excluir,
+                tooltip: 'Excluir',
+                icon: const Icon(Icons.delete_outline, color: Colors.white),
+              ),
             const SizedBox(width: 4),
           ],
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-          children: [
-            SizedBox(
-              height: 84,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (var i = 0; i < _fotos.length; i++)
-                    _miniatura(
-                      imagem: Image.network(EcoApi.instancia.urlAbsoluta(_fotosUrl.length > i ? _fotosUrl[i] : _fotos[i]), fit: BoxFit.cover),
-                      capa: i == 0,
-                      aoTirar: () => setState(() {
-                        _fotos.removeAt(i);
-                        if (_fotosUrl.length > i) _fotosUrl.removeAt(i);
-                      }),
-                    ),
-                  for (var i = 0; i < _fotosNovas.length; i++)
-                    _miniatura(
-                      imagem: Image.memory(Uint8List.fromList(_fotosNovas[i].bytes), fit: BoxFit.cover),
-                      capa: _fotos.isEmpty && i == 0,
-                      aoTirar: () => setState(() => _fotosNovas.removeAt(i)),
-                    ),
-                  if (_totalDeFotos < _maxFotos)
-                    InkWell(
-                      onTap: _adicionarFoto,
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        width: 84,
-                        height: 84,
-                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: c.linha)),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [Icon(Icons.add_a_photo_outlined, color: c.textoSuave), const SizedBox(height: 4), Text('Foto', style: TextStyle(fontSize: 12, color: c.textoSuave))],
+        body: Theme(
+          data: Theme.of(context).copyWith(inputDecorationTheme: Theme.of(context).inputDecorationTheme.copyWith(fillColor: c.cartao)),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            children: [
+              SizedBox(
+                height: 84,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    for (var i = 0; i < _fotos.length; i++)
+                      _miniatura(
+                        imagem: Image.network(EcoApi.instancia.urlAbsoluta(_fotosUrl.length > i ? _fotosUrl[i] : _fotos[i]), fit: BoxFit.cover),
+                        capa: i == 0,
+                        aoTirar: () => setState(() {
+                          _fotos.removeAt(i);
+                          if (_fotosUrl.length > i) _fotosUrl.removeAt(i);
+                        }),
+                      ),
+                    for (var i = 0; i < _fotosNovas.length; i++)
+                      _miniatura(
+                        imagem: Image.memory(Uint8List.fromList(_fotosNovas[i].bytes), fit: BoxFit.cover),
+                        capa: _fotos.isEmpty && i == 0,
+                        aoTirar: () => setState(() => _fotosNovas.removeAt(i)),
+                      ),
+                    if (_totalDeFotos < _maxFotos)
+                      InkWell(
+                        onTap: _adicionarFoto,
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          width: 84,
+                          height: 84,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: c.linha),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.add_a_photo_outlined, color: c.textoSuave),
+                              const SizedBox(height: 4),
+                              Text('Foto', style: TextStyle(fontSize: 12, color: c.textoSuave)),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(controller: _nome, textCapitalization: TextCapitalization.sentences, decoration: const InputDecoration(labelText: 'Nome')),
-            const SizedBox(height: 12),
-            Autocomplete<String>(
-              initialValue: TextEditingValue(text: _categoria.text),
-              optionsBuilder: (valor) => widget.categorias.where((cat) => cat.toLowerCase().contains(valor.text.toLowerCase())),
-              onSelected: (valor) => _categoria.text = valor,
-              fieldViewBuilder: (_, controle, foco, _) {
-                controle.addListener(() => _categoria.text = controle.text);
-                return TextField(controller: controle, focusNode: foco, textCapitalization: TextCapitalization.sentences, decoration: const InputDecoration(labelText: 'Categoria'));
-              },
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _preco,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Preço', hintText: 'Sob consulta'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: TextField(controller: _codigo, decoration: const InputDecoration(labelText: 'Código'))),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextField(controller: _descricao, minLines: 3, maxLines: 8, textCapitalization: TextCapitalization.sentences, decoration: const InputDecoration(labelText: 'Descrição')),
-            const SizedBox(height: 18),
-            Text('Variações', style: TextStyle(fontWeight: FontWeight.w700, color: c.textoSuave)),
-            for (final v in _variacoes)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(
-                  children: [
-                    Expanded(child: TextField(controller: v.nome, decoration: const InputDecoration(hintText: 'Ex.: Preto · M'))),
-                    Switch(value: v.disponivel, onChanged: (valor) => setState(() => v.disponivel = valor)),
-                    IconButton(
-                      tooltip: 'Tirar variação',
-                      onPressed: () => setState(() {
-                        _variacoes.remove(v);
-                        v.nome.dispose();
-                      }),
-                      icon: const Icon(Icons.close),
-                    ),
                   ],
                 ),
               ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(onPressed: () => setState(() => _variacoes.add(_Variacao('', true))), icon: const Icon(Icons.add), label: const Text('Adicionar variação')),
-            ),
-            const SizedBox(height: 6),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Disponível'),
-              value: _disponivel,
-              onChanged: (valor) => setState(() => _disponivel = valor),
-            ),
-          ],
+              const SizedBox(height: 16),
+              TextField(
+                controller: _nome,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Nome'),
+              ),
+              const SizedBox(height: 12),
+              Autocomplete<String>(
+                initialValue: TextEditingValue(text: _categoria.text),
+                optionsBuilder: (valor) => widget.categorias.where((cat) => cat.toLowerCase().contains(valor.text.toLowerCase())),
+                onSelected: (valor) => _categoria.text = valor,
+                fieldViewBuilder: (_, controle, foco, _) {
+                  controle.addListener(() => _categoria.text = controle.text);
+                  return TextField(
+                    controller: controle,
+                    focusNode: foco,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(labelText: 'Categoria'),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _preco,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(labelText: 'Preço', hintText: 'Sob consulta'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: _codigo,
+                      decoration: const InputDecoration(labelText: 'Código'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _descricao,
+                minLines: 3,
+                maxLines: 8,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Descrição'),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'Variações',
+                style: TextStyle(fontWeight: FontWeight.w700, color: c.textoSuave),
+              ),
+              for (final v in _variacoes)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: v.nome,
+                          decoration: const InputDecoration(hintText: 'Ex.: Preto · M'),
+                        ),
+                      ),
+                      Switch(value: v.disponivel, onChanged: (valor) => setState(() => v.disponivel = valor)),
+                      IconButton(
+                        tooltip: 'Tirar variação',
+                        onPressed: () => setState(() {
+                          _variacoes.remove(v);
+                          v.nome.dispose();
+                        }),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(onPressed: () => setState(() => _variacoes.add(_Variacao('', true))), icon: const Icon(Icons.add), label: const Text('Adicionar variação')),
+              ),
+              const SizedBox(height: 6),
+              SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Disponível'), value: _disponivel, onChanged: (valor) => setState(() => _disponivel = valor)),
+            ],
+          ),
         ),
       ),
     );
@@ -676,12 +758,7 @@ class _EditorDoItemScreenState extends State<EditorDoItemScreen> {
 }
 
 Future<List<int>?> escolherItensDoCatalogo(BuildContext context) {
-  return showModalBottomSheet<List<int>>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) => const _EscolherItens(),
-  );
+  return showModalBottomSheet<List<int>>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => const _EscolherItens());
 }
 
 class _EscolherItens extends StatefulWidget {
@@ -700,13 +777,17 @@ class _EscolherItensState extends State<_EscolherItens> {
   @override
   void initState() {
     super.initState();
-    EcoApi.instancia.catalogo().then((r) {
-      if (mounted) setState(() => _itens = r.itens);
-    }).catchError((Object e) {
-      if (mounted) mostrarAviso(context, e is ApiException ? e.mensagem : 'Não foi possível abrir o catálogo.');
-    }).whenComplete(() {
-      if (mounted) setState(() => _carregando = false);
-    });
+    EcoApi.instancia
+        .catalogo()
+        .then((r) {
+          if (mounted) setState(() => _itens = r.itens);
+        })
+        .catchError((Object e) {
+          if (mounted) mostrarAviso(context, e is ApiException ? e.mensagem : 'Não foi possível abrir o catálogo.');
+        })
+        .whenComplete(() {
+          if (mounted) setState(() => _carregando = false);
+        });
   }
 
   @override
@@ -741,32 +822,42 @@ class _EscolherItensState extends State<_EscolherItens> {
           children: [
             Text('Enviar do catálogo', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
-            TextField(controller: _busca, onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Buscar item')),
+            TextField(
+              controller: _busca,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Buscar item'),
+            ),
             const SizedBox(height: 6),
             Expanded(
               child: _carregando
                   ? const Center(child: CircularProgressIndicator())
                   : visiveis.isEmpty
-                      ? Center(child: Text(_itens.isEmpty ? 'Nenhum item no catálogo.' : 'Nenhum item encontrado.', style: TextStyle(color: c.textoSuave)))
-                      : ListView(
-                          children: [
-                            for (final item in visiveis)
-                              CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                value: _marcados.contains(item.id),
-                                onChanged: (_) => _alternar(item),
-                                secondary: ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: SizedBox(width: 52, height: 52, child: _FotoDoItem(url: item.fotosUrl.isEmpty ? '' : item.fotosUrl.first, apagada: !item.disponivel)),
-                                ),
-                                title: Text(item.nome, maxLines: 2, overflow: TextOverflow.ellipsis),
-                                subtitle: Text(
-                                  [item.precoTexto.isEmpty ? 'Sob consulta' : item.precoTexto, if (!item.disponivel) 'Esgotado'].join(' · '),
-                                  style: TextStyle(color: item.disponivel ? null : Colors.red.shade400),
-                                ),
+                  ? Center(
+                      child: Text(_itens.isEmpty ? 'Nenhum item no catálogo.' : 'Nenhum item encontrado.', style: TextStyle(color: c.textoSuave)),
+                    )
+                  : ListView(
+                      children: [
+                        for (final item in visiveis)
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _marcados.contains(item.id),
+                            onChanged: (_) => _alternar(item),
+                            secondary: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: SizedBox(
+                                width: 52,
+                                height: 52,
+                                child: _FotoDoItem(url: item.fotosUrl.isEmpty ? '' : item.fotosUrl.first, apagada: !item.disponivel),
                               ),
-                          ],
-                        ),
+                            ),
+                            title: Text(item.nome, maxLines: 2, overflow: TextOverflow.ellipsis),
+                            subtitle: Text(
+                              [item.precoTexto.isEmpty ? 'Sob consulta' : item.precoTexto, if (!item.disponivel) 'Esgotado'].join(' · '),
+                              style: TextStyle(color: item.disponivel ? null : Colors.red.shade400),
+                            ),
+                          ),
+                      ],
+                    ),
             ),
             const SizedBox(height: 8),
             FilledButton.icon(
