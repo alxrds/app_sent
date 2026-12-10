@@ -9,7 +9,22 @@ Connect, textos e capturas são próprios do Sent. Se algo daqui parecer igual a
 
 - O Mac **não usa OneDrive** e só clona os dois apps (`$HOME/dev/_apps/sent_app` e `$HOME/dev/_apps/ejur_app`).
 - **Este `SETUP-MAC.md` é a passagem oficial (`PASSAGEM.md`) entre Windows e Mac para este app.**
-- **Início da sessão no Mac:** rode `git pull` e siga a seção **`## ➡️ AGORA`** mais recente logo abaixo.
+- **Início da sessão no Mac:** rode `git pull` e siga a seção **`## ✅ FEITO NO MAC (10/12): IPA 1.0.18 (23) gerado e conferido — falta Simulador manual e Transporter
+
+- `git pull`, `flutter pub get` (o projeto iOS usa Swift Package Manager, não tem `Podfile`; `pod install` não se aplica),
+  `flutter analyze` limpo, 26 testes ok.
+- `./scripts/ipa.sh` → `build/ios/ipa/sent.ipa`: br.app.sent **1.0.18**, build **23**, Apple Distribution SK456QD2XZ,
+  `aps-environment=production`, `UIDeviceFamily` só `1`, sem orientações de iPad; `NSLocationWhenInUseUsageDescription` e
+  `NSMicrophoneUsageDescription` presentes.
+- Simulador (iPhone 17 Pro, iOS 27): o app instala e abre (para na tela de código do iPhone do bloqueio de app do iOS).
+  **O roteiro de toques NÃO foi feito**: a IA desta sessão não tinha controle de tela. Pendente com o Alexandre (ou numa sessão com controle de tela):
+  localização/contato pelo clipe, tela acesa durante a gravação, "Gravação interrompida." ao bloquear, ■ Parar e ouvir + velocidade + lixeira — sempre no demo.
+- **Falta o Alexandre:** enviar o IPA pelo Transporter, criar a versão **1.0.18** no App Store Connect, escolher o build **23** e mandar para revisão.
+- Obs. para o Windows: o `pubspec` já estava em `1.0.18+23` com os commits de áudio (tela acesa, Parar e ouvir, velocidade),
+  mas este arquivo ainda pedia o 1.0.17 (22). O IPA gerado é o 1.0.18 (23), que inclui o 1.0.17. Lembrar de atualizar o `AGORA` junto com o pubspec.
+
+
+## ➡️ AGORA`** mais recente logo abaixo.
 - **Fim da sessão no Mac:** atualize o topo deste arquivo com o que foi feito/enviado (IPA, Transporter, App Store Connect ou pendência), faça `git commit` e **`git push`** para o Windows ficar sabendo no próximo `git pull`.
 - Sempre confira também o outro app (`$HOME/dev/_apps/ejur_app`, `git pull` + `SETUP-MAC.md`), porque melhorias saem nos dois juntos.
 - O teclado do Mac digita aspas erradas: sempre entregue comandos prontos para **copiar e colar**.
