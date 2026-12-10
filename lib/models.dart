@@ -54,6 +54,7 @@ class Usuario {
     required this.admin,
     required this.avatar,
     required this.sac,
+    this.site = false,
   });
 
   factory Usuario.deJson(Map<String, dynamic> j) {
@@ -66,6 +67,7 @@ class Usuario {
       admin: j['admin'] == true,
       avatar: j['avatar'] as String?,
       sac: areas['sac'] == true,
+      site: areas['site'] == true,
     );
   }
 
@@ -76,22 +78,80 @@ class Usuario {
   final bool admin;
   final String? avatar;
   final bool sac;
+  final bool site;
 
   String get exibicao => apelido.isNotEmpty ? apelido : nome;
 }
 
 class Perfil {
-  Perfil({required this.usuario, required this.escritorio, required this.dispositivo});
+  Perfil({required this.usuario, required this.escritorio, required this.dispositivo, this.catalogo = false});
 
   factory Perfil.deJson(Map<String, dynamic> j) => Perfil(
     usuario: Usuario.deJson((j['usuario'] as Map).cast<String, dynamic>()),
     escritorio: Escritorio.deJson((j['escritorio'] as Map).cast<String, dynamic>()),
     dispositivo: j['dispositivo'] as String?,
+    catalogo: (j['modulos'] as Map?)?['catalogo'] == true,
   );
 
   final Usuario usuario;
   final Escritorio escritorio;
   final String? dispositivo;
+  final bool catalogo;
+}
+
+class VariacaoDoCatalogo {
+  VariacaoDoCatalogo({required this.nome, required this.disponivel});
+
+  factory VariacaoDoCatalogo.deJson(Map<String, dynamic> j) => VariacaoDoCatalogo(nome: _texto(j['nome']), disponivel: j['disponivel'] == true || _int(j['disponivel']) == 1);
+
+  String nome;
+  bool disponivel;
+
+  Map<String, dynamic> paraJson() => {'nome': nome, 'disponivel': disponivel};
+}
+
+class ItemDoCatalogo {
+  ItemDoCatalogo({
+    required this.id,
+    required this.nome,
+    required this.codigo,
+    required this.categoria,
+    required this.descricao,
+    required this.precoTexto,
+    required this.precoCampo,
+    required this.variacoes,
+    required this.fotos,
+    required this.fotosUrl,
+    required this.disponivel,
+  });
+
+  factory ItemDoCatalogo.deJson(Map<String, dynamic> j) => ItemDoCatalogo(
+    id: _int(j['id']),
+    nome: _texto(j['nome']),
+    codigo: _texto(j['codigo']),
+    categoria: _texto(j['categoria']),
+    descricao: _texto(j['descricao']),
+    precoTexto: _texto(j['preco_texto']),
+    precoCampo: _texto(j['preco_campo']),
+    variacoes: (j['variacoes'] as List? ?? []).map((v) => VariacaoDoCatalogo.deJson((v as Map).cast<String, dynamic>())).toList(),
+    fotos: (j['fotos'] as List? ?? []).map((f) => _texto(f).split('?').first).toList(),
+    fotosUrl: (j['fotos_url'] as List? ?? []).map(_texto).toList(),
+    disponivel: j['disponivel'] == true || _int(j['disponivel']) == 1,
+  );
+
+  final int id;
+  final String nome;
+  final String codigo;
+  final String categoria;
+  final String descricao;
+  final String precoTexto;
+  final String precoCampo;
+  final List<VariacaoDoCatalogo> variacoes;
+  final List<String> fotos;
+  final List<String> fotosUrl;
+  bool disponivel;
+
+  String get textoDeBusca => [nome, codigo, categoria, descricao, ...variacoes.map((v) => v.nome)].join(' ').toLowerCase();
 }
 
 class Conversa {

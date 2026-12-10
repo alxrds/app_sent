@@ -10,6 +10,7 @@ import '../push.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'agenda_screen.dart';
+import 'catalogo_screen.dart';
 import 'conversa_screen.dart';
 import 'conversas_screen.dart';
 import 'perfil_screen.dart';
@@ -26,10 +27,10 @@ class InicioScreen extends StatefulWidget {
   State<InicioScreen> createState() => _InicioScreenState();
 }
 
-enum _Aba { conversas, agenda, perfil }
+enum _Aba { conversas, agenda, catalogo, perfil }
 
 class _InicioScreenState extends State<InicioScreen> with WidgetsBindingObserver {
-  late final List<_Aba> _abas = [if (widget.perfil.usuario.sac) _Aba.conversas, if (widget.perfil.usuario.sac) _Aba.agenda, _Aba.perfil];
+  late final List<_Aba> _abas = [if (widget.perfil.usuario.sac) _Aba.conversas, if (widget.perfil.usuario.sac) _Aba.agenda, if (widget.perfil.usuario.sac && widget.perfil.catalogo) _Aba.catalogo, _Aba.perfil];
   final _abrirAgendamento = ValueNotifier<int?>(null);
   int _indice = 0;
   Timer? _presenca;
@@ -136,6 +137,7 @@ class _InicioScreenState extends State<InicioScreen> with WidgetsBindingObserver
   String _titulo(_Aba aba) => switch (aba) {
     _Aba.conversas => 'Conversas',
     _Aba.agenda => 'Agendamentos',
+    _Aba.catalogo => 'Catálogo',
     _Aba.perfil => 'Perfil',
   };
 
@@ -184,6 +186,7 @@ class _InicioScreenState extends State<InicioScreen> with WidgetsBindingObserver
             switch (aba) {
               _Aba.conversas => ConversasScreen(perfil: widget.perfil, aoMudarFila: (n) => setState(() => _filaTotal = n)),
               _Aba.agenda => AgendaScreen(perfil: widget.perfil, abrirAgendamento: _abrirAgendamento),
+              _Aba.catalogo => CatalogoScreen(perfil: widget.perfil),
               _Aba.perfil => PerfilScreen(perfil: widget.perfil, aoSair: widget.aoSair),
             },
         ],
@@ -199,6 +202,7 @@ class _InicioScreenState extends State<InicioScreen> with WidgetsBindingObserver
                   switch (aba) {
                     _Aba.conversas => const ItemBarra(Icons.forum_outlined, 'Conversas'),
                     _Aba.agenda => const ItemBarra(Icons.calendar_month_outlined, 'Agendamentos'),
+                    _Aba.catalogo => const ItemBarra(Icons.storefront_outlined, 'Catálogo'),
                     _Aba.perfil => const ItemBarra(Icons.person_outline, 'Perfil'),
                   },
               ],

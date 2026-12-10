@@ -29,7 +29,7 @@ pareamento). Correção feita num dos dois apps **não** vai sozinha pro outro.
   app **não tem** a Agenda da Gestão, Ficha do cliente nem lembretes de tarefa (telas,
   modelos `Tarefa`/`Processo`/`Andamento`/`FichaCliente`, chamadas
   `/gestao/agenda`/`ficha360` e as libs de fuso horário foram removidas). O
-  `Usuario` só tem `admin` e `sac`. Abas: Conversas, Agendamentos (desde 1.0.9, a agenda do Sent em `/sac`, não a da Gestão) e Perfil. **Nunca**
+  `Usuario` só tem `admin`, `sac` e `site` (admin do sistema, quem mexe no catálogo). Abas: Conversas, Agendamentos (desde 1.0.9, a agenda do Sent em `/sac`, não a da Gestão), Catálogo (desde 1.0.18, só com `modulos.catalogo` do `/api/app/eu`) e Perfil. **Nunca**
   chamar rota `/gestao/*`: no Sent ela devolve 401 e o app desconecta o
   celular — a única exceção é `/gestao/notificacoes/json` (sininho), que o
   servidor do Sent libera pra área de atendimento.
@@ -64,6 +64,12 @@ pareamento). Correção feita num dos dois apps **não** vai sozinha pro outro.
   o app nos celulares** — manter backup. Não usar a chave do Ecossistema.
 - Versão 1.0.0 (03/10/2026) é a primeira; incrementar `version:` no
   `pubspec.yaml` a cada APK novo.
+- **1.0.18 (10/12/2026, build 23, AINDA NÃO PUBLICADA)**: aba **Catálogo** (`lib/screens/catalogo_screen.dart`) — grade com busca,
+  categorias e interruptor Disponível/Esgotado no cartão (qualquer atendente, `POST /sac/api/catalogo/{id}/disponivel`); admin
+  (`pode_editar` da lista) ganha "Novo item", que abre a câmera direto, e o editor (fotos câmera/galeria até 5, nome, categoria,
+  preço, código, descrição, variações, disponível; Salvar vira "✓ Salvo" e não fecha; lixeira com confirmação). Clipe da conversa →
+  Catálogo (até 10 itens, `POST /sac/api/enviar-catalogo/{id}`). O JSON assina as fotos: `ItemDoCatalogo.fotos` guarda o caminho
+  sem a assinatura, que é o que o servidor espera em `fotos_mantidas`. Testes em `test/catalogo_test.dart`.
 - **1.0.15 (05/12/2026, build 19)**: publicada na UAU Store (assinatura conferida; 1.0.14 em /root/backups/apps-2026-12-05/sent-1.0.14.apk). Barra de status segue o tema (corrigida no Mac; build 18 saiu sem). Agendamento de mensagens no chat (`lib/screens/agendadas_sheet.dart`) — botão `Agendar envio` em pílula ao lado de `Sugerir resposta`, texto e arquivos sem limite de dias, atalhos rápidos, opção de cancelar automaticamente se o cliente responder antes, faixa recolhida de 1 linha acima do compositor (Editar / Enviar agora / Cancelar) e ícone discreto de relógio na lista de conversas.
 - **1.0.14 (25/11/2026)**: "Selecionar texto" no menu de segurar a mensagem (copia só um trecho, como nome ou CPF). 1.0.13 em /root/backups/apps-2026-11-25/sent-1.0.13.apk.
 - **1.0.13 (25/11/2026)**: separador de dia como no WhatsApp (Hoje, Ontem, dia da semana, dd/mm/aaaa) e chip no topo da conversa ao rolar; editar/apagar mensagem (23/11). 1.0.12 em /root/backups/apps-2026-11-25/sent-1.0.12.apk.

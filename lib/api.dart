@@ -300,6 +300,42 @@ class EcoApi {
     return (entregue: dados['gateway_ok'] != false, aviso: '${dados['message'] ?? ''}');
   }
 
+  Future<({List<ItemDoCatalogo> itens, List<String> categorias, bool podeEditar})> catalogo() async {
+    final dados = await _get('/sac/api/catalogo');
+    return (
+      itens: (dados['itens'] as List? ?? []).map((i) => ItemDoCatalogo.deJson((i as Map).cast<String, dynamic>())).toList(),
+      categorias: (dados['categorias'] as List? ?? []).map((c) => '$c').toList(),
+      podeEditar: dados['pode_editar'] == true,
+    );
+  }
+
+  Future<ItemDoCatalogo> salvarItemDoCatalogo({
+    required int id,
+    required Map<String, String> campos,
+    required List<String> fotosMantidas,
+    required List<({List<int> bytes, String nome})> fotosNovas,
+  }) async {
+    final requisicao = http.MultipartRequest('POST', Uri.parse('$_base/sac/catalogo${id > 0 ? '/$id' : ''}/salvar'))
+      ..headers.addAll({...cabecalhosAutenticados, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'})
+      ..fields.addAll(campos)
+      ..fields['fotos_mantidas'] = jsonEncode(fotosMantidas);
+    for (final foto in fotosNovas) {
+      requisicao.files.add(http.MultipartFile.fromBytes('fotos[]', foto.bytes, filename: foto.nome));
+    }
+    final resposta = await _executar(() async => http.Response.fromStream(await requisicao.send()), limite: const Duration(minutes: 2));
+    final dados = _decodificar(resposta);
+    return ItemDoCatalogo.deJson((dados['item'] as Map).cast<String, dynamic>());
+  }
+
+  Future<void> excluirItemDoCatalogo(int id) => _post('/sac/catalogo/$id/excluir');
+
+  Future<void> marcarDisponivel(int id, bool disponivel) => _post('/sac/api/catalogo/$id/disponivel', {'disponivel': disponivel ? '1' : '0'});
+
+  Future<String> enviarDoCatalogo(int conversaId, List<int> itens) async {
+    final dados = await _post('/sac/api/enviar-catalogo/$conversaId', {'itens': itens.join(',')}, const Duration(minutes: 2));
+    return '${dados['message'] ?? ''}';
+  }
+
   Future<({int total, List<Notificacao> itens})> notificacoes() async {
     final dados = await _get('/gestao/notificacoes/json');
     final itens = (dados['itens'] as List? ?? []).map((n) => Notificacao.deJson((n as Map).cast<String, dynamic>())).toList();

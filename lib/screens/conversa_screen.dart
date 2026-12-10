@@ -21,6 +21,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'agenda_screen.dart';
 import 'agendadas_sheet.dart';
+import 'catalogo_screen.dart';
 import 'enviar_cartao.dart';
 
 class ConversaScreen extends StatefulWidget {
@@ -288,6 +289,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
       if (!widget.interna) (chave: 'rapidas', rotulo: 'Respostas\nrápidas', icone: Icons.bolt, cor: context.cores.destaque),
       if (!widget.interna)
         (chave: 'nota', rotulo: _modoNota ? 'Voltar ao\ncliente' : 'Nota\ninterna', icone: Icons.sticky_note_2_outlined, cor: const Color(0xFFD9A21B)),
+      if (!widget.interna && widget.perfil.catalogo) (chave: 'catalogo', rotulo: 'Catálogo', icone: Icons.storefront_outlined, cor: const Color(0xFFE07B39)),
       if (_aceitaCartao) (chave: 'contato', rotulo: 'Contato', icone: Icons.person_outline, cor: const Color(0xFF0795DC)),
       if (_aceitaCartao) (chave: 'local', rotulo: 'Localização', icone: Icons.location_on_outlined, cor: const Color(0xFF1FA855)),
     ];
@@ -339,6 +341,16 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
     }
     if (opcao == 'rapidas') {
       await _respostasRapidas();
+      return;
+    }
+    if (opcao == 'catalogo') {
+      final itens = await escolherItensDoCatalogo(context);
+      if (itens != null && itens.isNotEmpty) {
+        await _executar(() async {
+          final aviso = await EcoApi.instancia.enviarDoCatalogo(widget.conversaId, itens);
+          return aviso.isEmpty ? null : aviso;
+        });
+      }
       return;
     }
     if (opcao == 'contato') {
