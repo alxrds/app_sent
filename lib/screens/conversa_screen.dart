@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
@@ -53,6 +54,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
   bool _novasMensagens = false;
   bool _longeDoFim = false;
   String? _audioPendente;
+  bool _audioInterrompido = false;
   late final String _chaveRascunho;
   bool _rascunhoPronto = false;
   Timer? _salvarAtrasado;
@@ -109,6 +111,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
     _atualizacao?.cancel();
     _cronometro?.cancel();
     _esconderDia?.cancel();
+    WakelockPlus.disable();
     _gravador.dispose();
     _texto.dispose();
     _busca.dispose();
@@ -151,6 +154,9 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _ativo = state == AppLifecycleState.resumed;
+    if (_gravando && (state == AppLifecycleState.hidden || state == AppLifecycleState.paused)) {
+      _guardarGravacaoInterrompida();
+    }
     if (_ativo) {
       _buscar();
     } else {
@@ -607,11 +613,33 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
     final caminho = '${pasta.path}/audio_${DateTime.now().millisecondsSinceEpoch}.${opus ? 'ogg' : 'm4a'}';
     await _gravador.start(RecordConfig(encoder: opus ? AudioEncoder.opus : AudioEncoder.aacLc, numChannels: 1, bitRate: 48000), path: caminho);
     setState(() => _gravandoDesde = DateTime.now());
+    WakelockPlus.enable();
     _cronometro = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  Future<void> _guardarGravacaoInterrompida() async {
+    _cronometro?.cancel();
+    WakelockPlus.disable();
+    final duracao = DateTime.now().difference(_gravandoDesde!);
+    setState(() => _gravandoDesde = null);
+    final caminho = await _gravador.stop();
+    if (caminho == null) return;
+    if (duracao < const Duration(seconds: 1)) {
+      final arquivo = File(caminho);
+      await arquivo.delete().catchError((_) => arquivo);
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _audioPendente = caminho;
+      _audioInterrompido = true;
+    });
+    _salvarRascunho();
   }
 
   Future<void> _terminarGravacao({required bool enviar}) async {
     _cronometro?.cancel();
+    WakelockPlus.disable();
     final duracao = _gravandoDesde == null ? Duration.zero : DateTime.now().difference(_gravandoDesde!);
     setState(() => _gravandoDesde = null);
     if (!enviar) {
@@ -630,7 +658,10 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
       }
       return;
     }
-    setState(() => _audioPendente = caminho);
+    setState(() {
+      _audioPendente = caminho;
+      _audioInterrompido = false;
+    });
     _salvarRascunho();
     await _reenviarAudio();
   }
@@ -654,6 +685,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
         ),
       );
       _audioPendente = null;
+      _audioInterrompido = false;
       _respondendo = null;
       if (mounted) {
         setState(() {});
@@ -681,7 +713,10 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
       ),
     );
     if (confirmar != true || !mounted) return;
-    setState(() => _audioPendente = null);
+    setState(() {
+      _audioPendente = null;
+      _audioInterrompido = false;
+    });
     _salvarRascunho();
     final arquivo = File(caminho);
     if (await arquivo.exists()) await arquivo.delete();
@@ -1086,12 +1121,12 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Column(
                 children: [
-                  const Text('Áudio pendente. Se houve timeout, confira a conversa antes de reenviar.'),
+                  Text(_audioInterrompido ? 'Gravação interrompida.' : 'Áudio pendente. Se houve timeout, confira a conversa antes de reenviar.'),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       TextButton(onPressed: _enviando ? null : _descartarAudio, child: const Text('Descartar')),
-                      TextButton(onPressed: _enviando ? null : _reenviarAudio, child: const Text('Tentar novamente')),
+                      TextButton(onPressed: _enviando ? null : _reenviarAudio, child: Text(_audioInterrompido ? 'Enviar' : 'Tentar novamente')),
                     ],
                   ),
                 ],
