@@ -21,16 +21,23 @@ Lições do app do escritório (não repetir):
 - Push e permissões só valem se o `scripts/ipa.sh` gravar o `Runner.entitlements` no
   archive — sempre gerar pelo script, nunca pelo Xcode direto.
 
-## ✅ FEITO NO MAC (10/12): IPA 1.0.18 (23) gerado e conferido — falta Simulador manual e Transporter
+## ✅ FEITO NO MAC (10/12): IPA 1.0.18 (23) gerado, conferido e testado no Simulador — falta só o Transporter
 
 - `git pull`, `flutter pub get` (o projeto iOS usa Swift Package Manager, não tem `Podfile`; `pod install` não se aplica),
   `flutter analyze` limpo, 26 testes ok.
 - `./scripts/ipa.sh` → `build/ios/ipa/sent.ipa`: br.app.sent **1.0.18**, build **23**, Apple Distribution SK456QD2XZ,
   `aps-environment=production`, `UIDeviceFamily` só `1`, sem orientações de iPad; `NSLocationWhenInUseUsageDescription` e
   `NSMicrophoneUsageDescription` presentes.
-- Simulador (iPhone 17 Pro, iOS 27): o app instala e abre (para na tela de código do iPhone do bloqueio de app do iOS).
-  **O roteiro de toques NÃO foi feito**: a IA desta sessão não tinha controle de tela. Pendente com o Alexandre (ou numa sessão com controle de tela):
-  localização/contato pelo clipe, tela acesa durante a gravação, "Gravação interrompida." ao bloquear, ■ Parar e ouvir + velocidade + lixeira — sempre no demo.
+- **Testado no Simulador** (iPhone 17 Pro, iOS 27, `demo.sent.app.br`, conversa Mariana Souza; o WhatsApp do demo está desconectado, então
+  nada saiu para ninguém — "não confirmou o envio" é o esperado). Toques feitos pela IA com `cliclick` + AppleScript (VS Code com
+  permissão de Acessibilidade; a tela do Simulador fica no monitor da esquerda) e prints pelo `xcrun simctl io booted screenshot`:
+  - ✅ Localização → "Minha localização atual" (posição simulada com `xcrun simctl location booted set`): balão com o endereço.
+  - ✅ Contato: busca (contatos do servidor, não a agenda do iPhone) e envio do cartão. Contato pela busca (Mariana Souza) ok. No cartão o número aparece cru (`+5562900000001`, sem formatação) — o `_CartaoContato` não usa `telefoneFormatado`. E, no Ecossistema, o contato digitado sem DDI saiu como `+11988887777` (sem o 55, vira número dos EUA): o mesmo deve valer aqui — **corrigir no Windows**.
+  - ✅ Gravação de 35–60 s: a tela não apagou. ✅ Bloqueio no meio (Cmd+L no DeviceHub) → ao voltar, "Gravação interrompida." com tocar/lixeira/enviar.
+  - ✅ ■ Parar e ouvir → prévia. ✅ Velocidade 1× → 1,5× → 2×. ✅ Lixeira pede confirmação ("Descartar áudio não enviado?") e limpa. Nenhum áudio enviado.
+  - ⚠️ **O Mac mini não tem microfone** (só saídas de áudio): a gravação gera arquivo vazio (28 bytes) e a prévia diz "Não foi possível tocar
+    este áudio". Para testar reprodução e velocidade, o arquivo `Library/Application Support/audio_*.m4a` do app foi trocado por um
+    m4a válido (`say` + `afconvert`). O som real gravado só vai ser conferido no TestFlight, num iPhone de verdade.
 - **Falta o Alexandre:** enviar o IPA pelo Transporter, criar a versão **1.0.18** no App Store Connect, escolher o build **23** e mandar para revisão.
 - Obs. para o Windows: o `pubspec` já estava em `1.0.18+23` com os commits de áudio (tela acesa, Parar e ouvir, velocidade),
   mas este arquivo ainda pedia o 1.0.17 (22). O IPA gerado é o 1.0.18 (23), que inclui o 1.0.17. Lembrar de atualizar o `AGORA` junto com o pubspec.
