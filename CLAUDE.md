@@ -66,7 +66,7 @@ pareamento). Correção feita num dos dois apps **não** vai sozinha pro outro.
   `pubspec.yaml` a cada APK novo.
 - **1.0.18 (10/12/2026, build 23, AINDA NÃO PUBLICADA)**: aba **Catálogo** (`lib/screens/catalogo_screen.dart`) — grade com busca,
   categorias e interruptor Disponível/Esgotado no cartão (qualquer atendente, `POST /sac/api/catalogo/{id}/disponivel`); admin
-  (`pode_editar` da lista) ganha "Novo item", que abre o editor vazio (fotos pela câmera ou galeria, até 5, sem foto obrigatória, nome, categoria,
+  (`pode_editar` da lista) ganha "Novo item", que abre o editor vazio (fotos pela câmera ou galeria, até 5, não obrigatórias; nome, categoria,
   preço, código, descrição, variações, disponível; Salvar vira "✓ Salvo" e não fecha; lixeira com confirmação). Clipe da conversa →
   Catálogo (até 10 itens, `POST /sac/api/enviar-catalogo/{id}`). O JSON assina as fotos: `ItemDoCatalogo.fotos` guarda o caminho
   sem a assinatura, que é o que o servidor espera em `fotos_mantidas`. Testes em `test/catalogo_test.dart`.
