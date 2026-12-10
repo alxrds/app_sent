@@ -77,16 +77,10 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
     }
   }
 
-  Future<void> _novoItem() async {
-    final foto = await _tirarFoto(context, ImageSource.camera);
-    if (!mounted) return;
-    await _abrirEditor(null, fotoInicial: foto);
-  }
-
-  Future<void> _abrirEditor(ItemDoCatalogo? item, {({List<int> bytes, String nome})? fotoInicial}) async {
+  Future<void> _abrirEditor(ItemDoCatalogo? item) async {
     final mudou = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => EditorDoItemScreen(item: item, categorias: _categorias, fotoInicial: fotoInicial),
+        builder: (_) => EditorDoItemScreen(item: item, categorias: _categorias),
       ),
     );
     if (mudou == true) await _carregar();
@@ -140,7 +134,7 @@ class _CatalogoScreenState extends State<CatalogoScreen> {
       floatingActionButton: _podeEditar
           ? Padding(
               padding: const EdgeInsets.only(bottom: 84),
-              child: FloatingActionButton.extended(onPressed: _novoItem, icon: const Icon(Icons.add_a_photo_outlined), label: const Text('Novo item')),
+              child: FloatingActionButton.extended(onPressed: () => _abrirEditor(null), icon: const Icon(Icons.add), label: const Text('Novo item')),
             )
           : null,
       body: RefreshIndicator(
@@ -401,11 +395,10 @@ class _Variacao {
 }
 
 class EditorDoItemScreen extends StatefulWidget {
-  const EditorDoItemScreen({super.key, required this.item, required this.categorias, this.fotoInicial});
+  const EditorDoItemScreen({super.key, required this.item, required this.categorias});
 
   final ItemDoCatalogo? item;
   final List<String> categorias;
-  final ({List<int> bytes, String nome})? fotoInicial;
 
   @override
   State<EditorDoItemScreen> createState() => _EditorDoItemScreenState();
@@ -443,7 +436,6 @@ class _EditorDoItemScreenState extends State<EditorDoItemScreen> {
       _fotosUrl = [...item.fotosUrl];
       _variacoes.addAll(item.variacoes.map((v) => _Variacao(v.nome, v.disponivel)));
     }
-    if (widget.fotoInicial != null) _fotosNovas.add(widget.fotoInicial!);
   }
 
   @override
