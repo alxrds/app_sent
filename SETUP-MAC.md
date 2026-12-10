@@ -9,7 +9,19 @@ Connect, textos e capturas são próprios do Sent. Se algo daqui parecer igual a
 
 - O Mac **não usa OneDrive** e só clona os dois apps (`$HOME/dev/_apps/sent_app` e `$HOME/dev/_apps/ejur_app`).
 - **Este `SETUP-MAC.md` é a passagem oficial (`PASSAGEM.md`) entre Windows e Mac para este app.**
-- **Início da sessão no Mac:** rode `git pull` e siga a seção **`## ✅ FEITO NO MAC (10/12): IPA 1.0.18 (23) gerado e conferido — falta Simulador manual e Transporter
+- **Início da sessão no Mac:** rode `git pull` e siga a seção **`## ➡️ AGORA`** mais recente logo abaixo.
+- **Fim da sessão no Mac:** atualize o topo deste arquivo com o que foi feito/enviado (IPA, Transporter, App Store Connect ou pendência), faça `git commit` e **`git push`** para o Windows ficar sabendo no próximo `git pull`.
+- Sempre confira também o outro app (`$HOME/dev/_apps/ejur_app`, `git pull` + `SETUP-MAC.md`), porque melhorias saem nos dois juntos.
+- O teclado do Mac digita aspas erradas: sempre entregue comandos prontos para **copiar e colar**.
+
+Lições do app do escritório (não repetir):
+- **Só iPhone desde o primeiro build.** O 1.0.10 do escritório saiu com iPad e perdemos um
+  dia na revisão. Aqui já está `TARGETED_DEVICE_FAMILY = 1` e sem orientações de iPad no
+  `Info.plist`; confira antes de cada envio.
+- Push e permissões só valem se o `scripts/ipa.sh` gravar o `Runner.entitlements` no
+  archive — sempre gerar pelo script, nunca pelo Xcode direto.
+
+## ✅ FEITO NO MAC (10/12): IPA 1.0.18 (23) gerado e conferido — falta Simulador manual e Transporter
 
 - `git pull`, `flutter pub get` (o projeto iOS usa Swift Package Manager, não tem `Podfile`; `pod install` não se aplica),
   `flutter analyze` limpo, 26 testes ok.
@@ -23,18 +35,6 @@ Connect, textos e capturas são próprios do Sent. Se algo daqui parecer igual a
 - Obs. para o Windows: o `pubspec` já estava em `1.0.18+23` com os commits de áudio (tela acesa, Parar e ouvir, velocidade),
   mas este arquivo ainda pedia o 1.0.17 (22). O IPA gerado é o 1.0.18 (23), que inclui o 1.0.17. Lembrar de atualizar o `AGORA` junto com o pubspec.
 
-
-## ➡️ AGORA`** mais recente logo abaixo.
-- **Fim da sessão no Mac:** atualize o topo deste arquivo com o que foi feito/enviado (IPA, Transporter, App Store Connect ou pendência), faça `git commit` e **`git push`** para o Windows ficar sabendo no próximo `git pull`.
-- Sempre confira também o outro app (`$HOME/dev/_apps/ejur_app`, `git pull` + `SETUP-MAC.md`), porque melhorias saem nos dois juntos.
-- O teclado do Mac digita aspas erradas: sempre entregue comandos prontos para **copiar e colar**.
-
-Lições do app do escritório (não repetir):
-- **Só iPhone desde o primeiro build.** O 1.0.10 do escritório saiu com iPad e perdemos um
-  dia na revisão. Aqui já está `TARGETED_DEVICE_FAMILY = 1` e sem orientações de iPad no
-  `Info.plist`; confira antes de cada envio.
-- Push e permissões só valem se o `scripts/ipa.sh` gravar o `Runner.entitlements` no
-  archive — sempre gerar pelo script, nunca pelo Xcode direto.
 
 ## ➡️ AGORA (09/12, do Windows): IPA 1.0.17 (22) — Contato, Localização (GPS) e histórico do WhatsApp
 
