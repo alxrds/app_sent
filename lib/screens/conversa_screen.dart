@@ -54,7 +54,8 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
   bool _novasMensagens = false;
   bool _longeDoFim = false;
   String? _audioPendente;
-  bool _audioInterrompido = false;
+  bool _audioEmRevisao = false;
+  bool _gravacaoInterrompida = false;
   late final String _chaveRascunho;
   bool _rascunhoPronto = false;
   Timer? _salvarAtrasado;
@@ -135,6 +136,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
       if (_texto.text.isEmpty) _texto.text = r['texto'] as String? ?? '';
       _modoNota = r['nota'] == true;
       _audioPendente = r['audio'] as String?;
+      _audioEmRevisao = _audioPendente != null && r['revisao'] == true;
       _rascunhoPronto = true;
     });
   }
@@ -142,7 +144,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
   void _salvarRascunho() {
     if (!_rascunhoPronto) return;
     unawaited(
-      Rascunhos.salvar(_chaveRascunho, {'texto': _texto.text, 'nota': _modoNota, 'audio': _audioPendente}).catchError((Object e) {
+      Rascunhos.salvar(_chaveRascunho, {'texto': _texto.text, 'nota': _modoNota, 'audio': _audioPendente, 'revisao': _audioEmRevisao}).catchError((Object e) {
         if (mounted && !_erroRascunhoAvisado) {
           _erroRascunhoAvisado = true;
           mostrarAviso(context, 'Não foi possível salvar o rascunho neste aparelho.');
@@ -155,7 +157,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _ativo = state == AppLifecycleState.resumed;
     if (_gravando && (state == AppLifecycleState.hidden || state == AppLifecycleState.paused)) {
-      _guardarGravacaoInterrompida();
+      _pararParaOuvir(interrompida: true);
     }
     if (_ativo) {
       _buscar();
@@ -617,7 +619,8 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
     _cronometro = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
   }
 
-  Future<void> _guardarGravacaoInterrompida() async {
+  Future<void> _pararParaOuvir({bool interrompida = false}) async {
+    if (_gravandoDesde == null) return;
     _cronometro?.cancel();
     WakelockPlus.disable();
     final duracao = DateTime.now().difference(_gravandoDesde!);
@@ -627,12 +630,14 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
     if (duracao < const Duration(seconds: 1)) {
       final arquivo = File(caminho);
       await arquivo.delete().catchError((_) => arquivo);
+      if (!interrompida && mounted) mostrarAviso(context, 'Áudio muito curto.');
       return;
     }
     if (!mounted) return;
     setState(() {
       _audioPendente = caminho;
-      _audioInterrompido = true;
+      _audioEmRevisao = true;
+      _gravacaoInterrompida = interrompida;
     });
     _salvarRascunho();
   }
@@ -660,7 +665,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
     }
     setState(() {
       _audioPendente = caminho;
-      _audioInterrompido = false;
+      _audioEmRevisao = false;
     });
     _salvarRascunho();
     await _reenviarAudio();
@@ -669,6 +674,10 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
   Future<void> _reenviarAudio() async {
     final caminho = _audioPendente;
     if (caminho == null) return;
+    setState(() {
+      _audioEmRevisao = false;
+      _gravacaoInterrompida = false;
+    });
     final citaWaId = _respondendo?.waMessageId ?? '';
     await _executar(() async {
       final arquivo = File(caminho);
@@ -685,7 +694,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
         ),
       );
       _audioPendente = null;
-      _audioInterrompido = false;
+      _audioEmRevisao = false;
       _respondendo = null;
       if (mounted) {
         setState(() {});
@@ -715,7 +724,7 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
     if (confirmar != true || !mounted) return;
     setState(() {
       _audioPendente = null;
-      _audioInterrompido = false;
+      _audioEmRevisao = false;
     });
     _salvarRascunho();
     final arquivo = File(caminho);
@@ -1116,17 +1125,39 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
               ],
             ),
           ),
-          if (_audioPendente != null)
+          if (_audioPendente != null && _audioEmRevisao)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 4, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_gravacaoInterrompida) Text('Gravação interrompida.', style: TextStyle(color: context.cores.textoSuave)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: _TocadorAudio(key: ValueKey(_audioPendente), url: Uri.file(_audioPendente!).toString(), claro: false),
+                        ),
+                      ),
+                      IconButton(tooltip: 'Descartar áudio', icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error), onPressed: _enviando ? null : _descartarAudio),
+                      IconButton.filled(tooltip: 'Enviar áudio', icon: const Icon(Icons.send_rounded), onPressed: _enviando ? null : _reenviarAudio),
+                    ],
+                  ),
+                ],
+              ),
+            )
+          else if (_audioPendente != null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Column(
                 children: [
-                  Text(_audioInterrompido ? 'Gravação interrompida.' : 'Áudio pendente. Se houve timeout, confira a conversa antes de reenviar.'),
+                  const Text('Áudio pendente. Se houve timeout, confira a conversa antes de reenviar.'),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       TextButton(onPressed: _enviando ? null : _descartarAudio, child: const Text('Descartar')),
-                      TextButton(onPressed: _enviando ? null : _reenviarAudio, child: Text(_audioInterrompido ? 'Enviar' : 'Tentar novamente')),
+                      TextButton(onPressed: _enviando ? null : _reenviarAudio, child: const Text('Tentar novamente')),
                     ],
                   ),
                 ],
@@ -1416,6 +1447,12 @@ class _ConversaScreenState extends State<ConversaScreen> with WidgetsBindingObse
                               const _PontoPulsante(),
                               const SizedBox(width: 8),
                               Text('Gravando  ${_duracao(DateTime.now().difference(_gravandoDesde!))}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                              const Spacer(),
+                              IconButton(
+                                tooltip: 'Parar e ouvir',
+                                icon: Icon(Icons.stop_circle_outlined, color: c.destaque),
+                                onPressed: () => _pararParaOuvir(),
+                              ),
                             ],
                           )
                         : Row(
@@ -2080,7 +2117,7 @@ class _Balao extends StatelessWidget {
 }
 
 class _TocadorAudio extends StatefulWidget {
-  const _TocadorAudio({required this.url, required this.claro});
+  const _TocadorAudio({super.key, required this.url, required this.claro});
 
   final String url;
   final bool claro;
@@ -2090,8 +2127,17 @@ class _TocadorAudio extends StatefulWidget {
 }
 
 class _TocadorAudioState extends State<_TocadorAudio> {
+  static double _velocidade = 1;
+
   AudioPlayer? _player;
   bool _carregando = false;
+
+  static String get _rotuloVelocidade => _velocidade == 1.5 ? '1,5×' : '${_velocidade.toInt()}×';
+
+  void _trocarVelocidade() {
+    setState(() => _velocidade = _velocidade == 1 ? 1.5 : (_velocidade == 1.5 ? 2 : 1));
+    _player?.setSpeed(_velocidade);
+  }
   late final List<double> _barras = _gerarBarras(widget.url);
 
   static List<double> _gerarBarras(String semente) {
@@ -2116,6 +2162,7 @@ class _TocadorAudioState extends State<_TocadorAudio> {
       final novo = AudioPlayer();
       try {
         await novo.setUrl(widget.url);
+        await novo.setSpeed(_velocidade);
         _player = novo;
         novo.playerStateStream.listen((estado) {
           if (estado.processingState == ProcessingState.completed) {
@@ -2203,9 +2250,29 @@ class _TocadorAudioState extends State<_TocadorAudio> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      player == null ? 'Áudio' : '${_duracao(atual)} / ${_duracao(total)}',
-                      style: TextStyle(fontSize: 11, color: widget.claro ? Colors.white70 : c.textoSuave),
+                    Row(
+                      children: [
+                        Text(
+                          player == null ? 'Áudio' : '${_duracao(atual)} / ${_duracao(total)}',
+                          style: TextStyle(fontSize: 11, color: widget.claro ? Colors.white70 : c.textoSuave),
+                        ),
+                        const Spacer(),
+                        if (player != null)
+                          GestureDetector(
+                            onTap: _trocarVelocidade,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                              decoration: BoxDecoration(
+                                color: widget.claro ? Colors.white24 : c.destaque.withValues(alpha: .14),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                _rotuloVelocidade,
+                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: widget.claro ? Colors.white : c.destaque),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 );
