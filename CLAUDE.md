@@ -64,6 +64,7 @@ pareamento). Correção feita num dos dois apps **não** vai sozinha pro outro.
   o app nos celulares** — manter backup. Não usar a chave do Ecossistema.
 - Versão 1.0.0 (03/10/2026) é a primeira; incrementar `version:` no
   `pubspec.yaml` a cada APK novo.
+- **Próxima versão (1.0.19), a fazer**: `_CartaoContato` (`conversa_screen.dart`) mostra o número cru (`+5562900000001`); usar `telefoneFormatado`. Achado pelo Mac em 10/12; o IPA 1.0.18 sobe sem isso.
 - **1.0.18 (10/12/2026, build 23, AINDA NÃO PUBLICADA)**: aba **Catálogo** (`lib/screens/catalogo_screen.dart`) — grade com busca,
   categorias e interruptor Disponível/Esgotado no cartão (qualquer atendente, `POST /sac/api/catalogo/{id}/disponivel`); admin
   (`pode_editar` da lista) ganha "Novo item", que abre o editor vazio (fotos pela câmera ou galeria, até 5, não obrigatórias; nome, categoria,
